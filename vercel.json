@@ -1,1 +1,47 @@
-{"outputDirectory":"dist/soft-steps-carpet/browser"}
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/soft-steps-carpet/browser",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/about-us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.csr"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.csr"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/cart",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
+}

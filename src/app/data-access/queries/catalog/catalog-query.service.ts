@@ -119,6 +119,7 @@ export class CatalogQueryService {
           images:product_images(*)
         `)
         .eq('status', 'active')
+        .eq('verification_status', 'verified')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -141,6 +142,7 @@ export class CatalogQueryService {
         `)
         .eq('featured', true)
         .eq('status', 'active')
+        .eq('verification_status', 'verified')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -163,6 +165,7 @@ export class CatalogQueryService {
         `)
         .eq('category.slug', slug)
         .eq('status', 'active')
+        .eq('verification_status', 'verified')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -186,6 +189,7 @@ export class CatalogQueryService {
         `)
         .eq('collection_id', collection.id)
         .eq('status', 'active')
+        .eq('verification_status', 'verified')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -211,6 +215,7 @@ export class CatalogQueryService {
         `)
         .eq('slug', slug)
         .eq('status', 'active')
+        .eq('verification_status', 'verified')
         .single();
 
       if (error) {

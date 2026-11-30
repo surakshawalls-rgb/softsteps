@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node scripts/build-seo.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:soft-steps-carpet": "node dist/soft-steps-carpet/server/server.mjs"
