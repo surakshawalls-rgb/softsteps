@@ -27,6 +27,74 @@
     </article>
   </div>
 
+  <section class="panel wide-panel visitor-analytics">
+    <div class="panel-header requirements-heading">
+      <div>
+        <p class="eyebrow">Website traffic</p>
+        <h2>Visitor Analytics</h2>
+        <p class="requirements-description">
+          Analytics are recorded only after a visitor allows them. Names, email addresses and phone numbers are not collected by this tracker.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="requirements-refresh"
+        (click)="loadVisitorAnalytics()"
+        [disabled]="visitorLoading"
+      >
+        {{ visitorLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    @if (visitorError) {
+      <div class="requirements-state requirements-error" role="alert">
+        {{ visitorError }}
+      </div>
+    } @else {
+      <div class="visitor-stat-grid">
+        <article class="visitor-stat-card"><span>Total page views</span><strong>{{ visitorStats.total_page_views | number }}</strong></article>
+        <article class="visitor-stat-card"><span>Unique browsers</span><strong>{{ visitorStats.unique_visitors | number }}</strong></article>
+        <article class="visitor-stat-card"><span>Page views today</span><strong>{{ visitorStats.page_views_today | number }}</strong></article>
+        <article class="visitor-stat-card"><span>Visitors today</span><strong>{{ visitorStats.visitors_today | number }}</strong></article>
+      </div>
+
+      @if (visitorLoading) {
+        <div class="requirements-state" role="status">Loading visitor activity...</div>
+      } @else if (visitorEvents.length === 0) {
+        <div class="requirements-state">
+          <strong>No consented visits recorded yet</strong>
+          <p>After you run the setup SQL, visits from people who allow analytics will appear here.</p>
+        </div>
+      } @else {
+        <div class="requirements-summary">Latest {{ visitorEvents.length }} page views. Admin pages are excluded.</div>
+        <div class="requirements-table-wrap">
+          <table class="requirements-table visitor-table">
+            <thead>
+              <tr>
+                <th scope="col">Visited</th>
+                <th scope="col">Page</th>
+                <th scope="col">Device</th>
+                <th scope="col">Browser</th>
+                <th scope="col">Referring website</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (visit of visitorEvents; track visit.id) {
+                <tr>
+                  <td class="requirement-date">{{ formatSubmissionDate(visit.created_at) }}</td>
+                  <td>{{ visit.page_path }}</td>
+                  <td>{{ visit.device_type | titlecase }}</td>
+                  <td>{{ visit.browser_name }}</td>
+                  <td>{{ visit.referrer_host || 'Direct / unknown' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+
   <div class="content-grid">
     <section class="panel">
       <div class="panel-header">

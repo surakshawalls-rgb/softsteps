@@ -1,0 +1,23 @@
+@if (visible && !isAdminRoute) {
+  <aside class="cookie-consent" aria-labelledby="cookie-title" role="region">
+    <div class="cookie-copy">
+      <p class="cookie-eyebrow">Your privacy</p>
+      <h2 id="cookie-title">Choose your cookie settings</h2>
+      <p>
+        If you allow analytics, we save a random browser ID and record pages visited,
+        browser type, device type and referring website to understand site traffic.
+        This tracking does not ask for your name, email or phone number.
+        <a routerLink="/privacy-policy">Read our Privacy Policy</a>.
+      </p>
+    </div>
+    <div class="cookie-actions">
+      <button type="button" class="cookie-accept" (click)="accept()">Allow analytics</button>
+      <button type="button" class="cookie-reject" (click)="reject()">Reject analytics</button>
+    </div>
+  </aside>
+}
+@if (!visible && !isAdminRoute) {
+  <button type="button" class="cookie-settings" (click)="openSettings()" aria-label="Open cookie settings">
+    Cookie settings
+  </button>
+}

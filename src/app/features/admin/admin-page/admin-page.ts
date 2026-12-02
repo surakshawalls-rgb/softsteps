@@ -1,4 +1,5 @@
-﻿import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
@@ -19,10 +20,26 @@ interface CustomRequirementSubmission {
   created_at: string;
 }
 
+interface VisitorEvent {
+  id: string;
+  page_path: string;
+  referrer_host: string | null;
+  device_type: string;
+  browser_name: string;
+  created_at: string;
+}
+
+interface VisitorStats {
+  total_page_views: number;
+  unique_visitors: number;
+  page_views_today: number;
+  visitors_today: number;
+}
+
 @Component({
   selector: 'app-admin-page',
   standalone: true,
-  imports: [RouterLink, AdminWhatsNew],
+  imports: [CommonModule, RouterLink, AdminWhatsNew],
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
 })
@@ -36,9 +53,19 @@ export class AdminPage implements OnInit {
   requirementsLoading = true;
   requirementsError = '';
   requirementsCount = 0;
+  visitorStats: VisitorStats = {
+    total_page_views: 0,
+    unique_visitors: 0,
+    page_views_today: 0,
+    visitors_today: 0,
+  };
+  visitorEvents: VisitorEvent[] = [];
+  visitorLoading = true;
+  visitorError = '';
 
   ngOnInit(): void {
     void this.loadRequirements();
+    void this.loadVisitorAnalytics();
 
     // Live update: when a new requirement notification arrives, reload the table
     // quietly (no loading flicker).
@@ -49,6 +76,44 @@ export class AdminPage implements OnInit {
           void this.loadRequirements(true);
         }
       });
+  }
+
+  async loadVisitorAnalytics(): Promise<void> {
+    this.visitorLoading = true;
+    this.visitorError = '';
+
+    try {
+      const [statsResult, eventsResult] = await Promise.all([
+        this.supabase.client.rpc('ss_site_visitor_stats'),
+        this.supabase.client
+          .from('site_visitor_events')
+          .select('id, page_path, referrer_host, device_type, browser_name, created_at')
+          .order('created_at', { ascending: false })
+          .limit(50),
+      ]);
+
+      if (statsResult.error) throw statsResult.error;
+      if (eventsResult.error) throw eventsResult.error;
+
+      const row = Array.isArray(statsResult.data) ? statsResult.data[0] : statsResult.data;
+      if (row) {
+        this.visitorStats = {
+          total_page_views: Number(row['total_page_views'] ?? 0),
+          unique_visitors: Number(row['unique_visitors'] ?? 0),
+          page_views_today: Number(row['page_views_today'] ?? 0),
+          visitors_today: Number(row['visitors_today'] ?? 0),
+        };
+      }
+      this.visitorEvents = (eventsResult.data ?? []) as VisitorEvent[];
+    } catch (error: unknown) {
+      console.error('Unable to load visitor analytics:', error);
+      this.visitorError =
+        'Visitor analytics is not available yet. Run the included Supabase setup SQL, then refresh.';
+      this.visitorEvents = [];
+    } finally {
+      this.visitorLoading = false;
+      this.cdr.markForCheck();
+    }
   }
 
   async loadRequirements(silent = false): Promise<void> {

@@ -482,3 +482,47 @@
     flex-direction: column;
   }
 }
+/* ---------- Visitor analytics ---------- */
+.visitor-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.2rem 0 1rem;
+}
+
+.visitor-stat-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fffdf9, #f7f2ec);
+}
+
+.visitor-stat-card span {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.visitor-stat-card strong {
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.visitor-table { min-width: 760px; }
+
+@media (max-width: 850px) {
+  .visitor-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .visitor-stat-grid { grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  .visitor-stat-card { padding: 0.9rem; }
+  .visitor-stat-card strong { font-size: 1.65rem; }
+}
