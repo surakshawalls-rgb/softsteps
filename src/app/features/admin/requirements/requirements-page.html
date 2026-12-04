@@ -1,0 +1,69 @@
+<section class="requirements-page">
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">← Admin overview</a>
+      <p class="eyebrow">Customer enquiries</p>
+      <h1>Custom requirements</h1>
+      <p>Review submitted project details and download customer reference images.</p>
+    </div>
+    <button type="button" class="refresh-button" (click)="load()" [disabled]="loading">
+      {{ loading ? 'Refreshing…' : 'Refresh enquiries' }}
+    </button>
+  </header>
+
+  @if (loading) {
+    <div class="state" role="status">Loading enquiries…</div>
+  } @else if (error) {
+    <div class="state error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="refresh-button" (click)="load()">Try again</button>
+    </div>
+  } @else if (!submissions.length) {
+    <div class="state">
+      <strong>No enquiries yet</strong>
+      <p>New custom requirements submitted through the website will appear here.</p>
+    </div>
+  } @else {
+    <p class="summary">Showing {{ submissions.length }} latest enquiries.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Requirement</th>
+            <th scope="col">Project size</th>
+            <th scope="col">Material</th>
+            <th scope="col">Status</th>
+            <th scope="col">Submitted</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of submissions; track item.id) {
+            <tr>
+              <td class="reference">{{ reference(item) }}</td>
+              <td>
+                <strong class="customer-name">{{ item.name }}</strong>
+                @if (item.email) { <span class="customer-email">{{ item.email }}</span> }
+              </td>
+              <td>{{ item.phone }}</td>
+              <td>{{ formatValue(item.requirement_type) }}</td>
+              <td>{{ item.project_size || '—' }}</td>
+              <td>{{ item.material ? formatValue(item.material) : '—' }}</td>
+              <td><span class="status">{{ formatValue(item.status) }}</span></td>
+              <td class="date">{{ formatDate(item.created_at) }}</td>
+              <td>
+                <a class="open-link" [routerLink]="['/admin/requirements', item.id]">View details →</a>
+                @if (item.reference_image_paths?.length) {
+                  <span class="image-count">{{ item.reference_image_paths?.length }} {{ item.reference_image_paths?.length === 1 ? 'image' : 'images' }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

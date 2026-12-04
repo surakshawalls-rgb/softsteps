@@ -1,0 +1,4 @@
+project_id = "quunysyiuzjuhytbcpon"
+
+[functions.cleanup-custom-requirement-images]
+verify_jwt = false

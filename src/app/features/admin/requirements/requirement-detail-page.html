@@ -1,0 +1,106 @@
+<section class="detail-page">
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin/requirements" class="back-link">← All enquiries</a>
+      <p class="eyebrow">Customer enquiry</p>
+      <h1>Enquiry details</h1>
+    </div>
+    @if (submission) {
+      <span class="reference">{{ referenceNumber() }}</span>
+    }
+  </header>
+
+  @if (loading) {
+    <div class="state" role="status">Loading enquiry…</div>
+  } @else if (error) {
+    <div class="state error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="retry-button" (click)="load()">Try again</button>
+    </div>
+  } @else if (submission; as item) {
+    <div class="detail-grid">
+      <section class="panel customer-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h2>{{ item.name }}</h2>
+          </div>
+          <span class="status">{{ formatValue(item.status) }}</span>
+        </div>
+
+        <dl class="field-grid">
+          <div>
+            <dt>Phone</dt>
+            <dd><a [href]="'tel:' + item.phone">{{ item.phone }}</a></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              @if (item.email) {
+                <a [href]="'mailto:' + item.email">{{ item.email }}</a>
+              } @else { Not provided }
+            </dd>
+          </div>
+          <div><dt>Project location</dt><dd>{{ formatValue(item.location) }}</dd></div>
+          <div><dt>Submitted</dt><dd>{{ formatDate(item.created_at) }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel project-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Project</p>
+            <h2>{{ formatValue(item.requirement_type) }}</h2>
+          </div>
+        </div>
+
+        <dl class="field-grid">
+          <div><dt>Project size</dt><dd>{{ formatValue(item.project_size) }}</dd></div>
+          <div><dt>Preferred size</dt><dd>{{ formatValue(item.preferred_size) }}</dd></div>
+          <div><dt>Material</dt><dd>{{ formatValue(item.material) }}</dd></div>
+          <div><dt>Colour</dt><dd>{{ formatValue(item.colour) }}</dd></div>
+          <div><dt>Estimated budget</dt><dd>{{ formatValue(item.budget) }}</dd></div>
+        </dl>
+
+        <div class="details-copy">
+          <h3>Project notes</h3>
+          <p>{{ item.details || 'No additional notes provided.' }}</p>
+        </div>
+      </section>
+
+      <section class="panel image-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Customer attachments</p>
+            <h2>Reference images</h2>
+          </div>
+          <span class="image-total">{{ images.length }} file(s)</span>
+        </div>
+
+        @if (images.length) {
+          <div class="image-grid">
+            @for (image of images; track image.fileName) {
+              <article class="image-card">
+                @if (image.previewUrl) {
+                  <img [src]="image.previewUrl" [alt]="'Customer reference: ' + image.fileName" />
+                  <a class="download-button" [href]="image.previewUrl" [download]="image.fileName">
+                    Download image
+                    <span aria-hidden="true">↓</span>
+                  </a>
+                } @else {
+                  <div class="image-unavailable" role="alert">{{ image.error }}</div>
+                  <button type="button" class="download-button" disabled>Download unavailable</button>
+                }
+                <p class="file-name">{{ image.fileName }}</p>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-images">
+            No reference images were attached to this enquiry.
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>
