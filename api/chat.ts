@@ -1,14 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { GoogleGenAI } from '@google/genai';
 
-interface VercelRequest extends IncomingMessage {
-  body?: Record<string, unknown>;
-}
-
-interface VercelResponse extends ServerResponse {
-  status(code: number): VercelResponse;
-  json(body: Record<string, unknown>): void;
-}
+type MaybeParsedRequest = IncomingMessage & { body?: unknown };
 
 interface PublicProduct {
   product_code?: string | null;
@@ -31,10 +24,30 @@ const SUPABASE_KEY =
 let cachedContext: { expiresAt: number; prompt: string; products: PublicProduct[] } | null = null;
 const replyCache = new Map<string, { reply: string; source: 'gemini' | 'catalog'; expiresAt: number }>();
 
-function send(res: VercelResponse, status: number, body: Record<string, unknown>): void {
-  res.setHeader('Content-Type', 'application/json');
+function send(res: ServerResponse, status: number, body: Record<string, unknown>): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.status(status).json(body);
+  res.end(JSON.stringify(body));
+}
+
+async function readJsonBody(req: MaybeParsedRequest): Promise<Record<string, unknown>> {
+  if (req.body && typeof req.body === 'object' && !Array.isArray(req.body)) {
+    return req.body as Record<string, unknown>;
+  }
+  if (typeof req.body === 'string' && req.body.trim()) {
+    return JSON.parse(req.body) as Record<string, unknown>;
+  }
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.length;
+    if (total > 100_000) throw new Error('Request payload too large.');
+    chunks.push(buf);
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  return raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
 }
 
 function normalize(text: string): string {
@@ -82,73 +95,92 @@ ${lines}`;
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    send(res, 405, { error: 'Method not allowed. Use POST.' });
-    return;
-  }
-
-  const body = (req.body ?? {}) as Record<string, unknown>;
-  const message = typeof body['message'] === 'string' ? body['message'].trim() : '';
-  const prevId =
-    typeof body['previous_interaction_id'] === 'string' && body['previous_interaction_id'].trim()
-      ? body['previous_interaction_id'].trim()
-      : undefined;
-
-  if (!message || message.length > 1000) {
-    send(res, 400, { error: 'Message must be between 1 and 1000 characters.' });
-    return;
-  }
-
-  const key = !prevId ? normalize(message) : '';
-  if (key) {
-    const hit = replyCache.get(key);
-    if (hit && hit.expiresAt > Date.now()) {
-      send(res, 200, { reply: hit.reply, source: hit.source, cached: true });
+export default async function handler(req: MaybeParsedRequest, res: ServerResponse): Promise<void> {
+  try {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      send(res, 405, { error: 'Method not allowed. Use POST.' });
       return;
     }
-  }
 
-  const kb = await getKnowledge();
-  const apiKey = process.env['GEMINI_API_KEY']?.trim();
-  const isPlaceholder = !apiKey || /YOUR_API_KEY|replace_with|placeholder/i.test(apiKey);
-  const model = process.env['GEMINI_MODEL']?.trim() || 'gemini-4-hydrogen';
-
-  if (!isPlaceholder && apiKey) {
+    let body: Record<string, unknown>;
     try {
-      const ai = new GoogleGenAI({ apiKey });
-      const interaction = await ai.interactions.create({
-        model,
-        input: message,
-        system_instruction: kb.prompt,
-        ...(prevId ? { previous_interaction_id: prevId } : {}),
-      });
-      const reply = (interaction.output_text ?? '').trim();
-      if (reply) {
-        if (key) {
-          replyCache.set(key, { reply, source: 'gemini', expiresAt: Date.now() + 10 * 60 * 1000 });
-        }
-        send(res, 200, {
-          reply,
-          source: 'gemini',
-          model,
-          interaction_id: interaction.id ?? null,
-          cached: false,
-        });
+      body = await readJsonBody(req);
+    } catch {
+      send(res, 400, { error: 'Invalid JSON request body.' });
+      return;
+    }
+
+    const message = typeof body['message'] === 'string' ? body['message'].trim() : '';
+    const prevId =
+      typeof body['previous_interaction_id'] === 'string' && body['previous_interaction_id'].trim()
+        ? body['previous_interaction_id'].trim()
+        : undefined;
+
+    if (!message || message.length > 1000) {
+      send(res, 400, { error: 'Message must be between 1 and 1000 characters.' });
+      return;
+    }
+
+    const key = !prevId ? normalize(message) : '';
+    if (key) {
+      const hit = replyCache.get(key);
+      if (hit && hit.expiresAt > Date.now()) {
+        send(res, 200, { reply: hit.reply, source: hit.source, cached: true });
         return;
       }
-    } catch (err) {
-      console.warn('Vercel Gemini chat error:', err instanceof Error ? err.message.slice(0, 150) : 'error');
     }
+
+    const kb = await getKnowledge();
+    const apiKey = process.env['GEMINI_API_KEY']?.trim();
+    const isPlaceholder = !apiKey || /YOUR_API_KEY|replace_with|placeholder/i.test(apiKey);
+    const model = process.env['GEMINI_MODEL']?.trim() || 'gemini-4-hydrogen';
+
+    if (!isPlaceholder && apiKey) {
+      try {
+        const ai = new GoogleGenAI({ apiKey });
+        const interaction = await ai.interactions.create({
+          model,
+          input: message,
+          system_instruction: kb.prompt,
+          ...(prevId ? { previous_interaction_id: prevId } : {}),
+        });
+        const reply = (interaction.output_text ?? '').trim();
+        if (reply) {
+          if (key) {
+            replyCache.set(key, { reply, source: 'gemini', expiresAt: Date.now() + 10 * 60 * 1000 });
+          }
+          send(res, 200, {
+            reply,
+            source: 'gemini',
+            model,
+            interaction_id: interaction.id ?? null,
+            cached: false,
+            catalog_count: kb.products.length,
+          });
+          return;
+        }
+      } catch (err) {
+        console.warn('Vercel Gemini chat error:', err instanceof Error ? err.message.slice(0, 150) : 'error');
+      }
+    }
+
+    const picks = kb.products.slice(0, 4);
+    const fallbackReply = picks.length
+      ? `Welcome to Soft Steps Carpets & Rugs! Here are a few popular rugs:\n\n${picks
+          .map(p => `• ${p.name} (${p.product_code || 'Soft Steps'}) — /products/${p.slug}`)
+          .join('\n')}\n\nBrowse /shop, request custom sizes at /custom-requirement, or track orders at /orders/track.`
+      : 'Welcome to Soft Steps Carpets & Rugs! Browse /shop, request custom sizes at /custom-requirement, or track orders at /orders/track. Contact: +91 70071 31072.';
+
+    send(res, 200, {
+      reply: fallbackReply,
+      source: 'catalog',
+      cached: false,
+      ai_configured: !isPlaceholder,
+      catalog_count: kb.products.length,
+    });
+  } catch (err) {
+    console.error('Vercel chat error:', err instanceof Error ? err.message : err);
+    send(res, 500, { error: 'Unexpected error while generating reply.' });
   }
-
-  const picks = kb.products.slice(0, 4);
-  const fallbackReply = picks.length
-    ? `Welcome to Soft Steps Carpets & Rugs! Here are a few popular rugs:\n\n${picks
-        .map(p => `• ${p.name} (${p.product_code || 'Soft Steps'}) — /products/${p.slug}`)
-        .join('\n')}\n\nBrowse /shop, request custom sizes at /custom-requirement, or track orders at /orders/track.`
-    : 'Welcome to Soft Steps Carpets & Rugs! Browse /shop, request custom sizes at /custom-requirement, or track orders at /orders/track. Contact: +91 70071 31072.';
-
-  send(res, 200, { reply: fallbackReply, source: 'catalog', cached: false, ai_configured: !isPlaceholder });
 }
