@@ -2,6 +2,17 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/soft-steps-carpet/browser",
   "cleanUrls": true,
+  "functions": {
+    "api/chat.ts": {
+      "maxDuration": 30
+    },
+    "api/create-order.ts": {
+      "maxDuration": 30
+    },
+    "api/verify-payment.ts": {
+      "maxDuration": 15
+    }
+  },
   "redirects": [
     {
       "source": "/about-us",

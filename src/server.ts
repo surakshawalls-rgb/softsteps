@@ -8,6 +8,7 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { handleCreateOrder, handleVerifyPayment } from './server/razorpay-service';
+import { handleChatRequest } from './server/ai-chat-service';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -38,6 +39,20 @@ app.post('/api/verify-payment', (req, res) => {
   } catch (err) {
     console.error('Unhandled error in POST /api/verify-payment:', err);
     res.status(500).json({ verified: false, error: 'Unexpected error while verifying payment.' });
+  }
+});
+
+app.post('/api/chat', async (req, res) => {
+  try {
+    const clientIp = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? 'local');
+    const result = await handleChatRequest({
+      ...(req.body ?? {}),
+      clientIp,
+    });
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Unhandled error in POST /api/chat:', err);
+    res.status(500).json({ error: 'Unexpected error while generating reply.' });
   }
 });
 

@@ -1,0 +1,107 @@
+@if (!isAdminRoute()) {
+
+  <!-- Floating Launcher (positioned cleanly above WhatsApp button) -->
+  @if (!isOpen()) {
+    <button
+      type="button"
+      class="chat-launcher no-print"
+      (click)="toggleOpen()"
+      aria-label="Open Soft Steps AI Rug Concierge"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"></path>
+        <path d="M19 16l.8 2 .8.8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"></path>
+      </svg>
+      <span>Ask AI</span>
+    </button>
+  }
+
+  <!-- Concierge Drawer -->
+  @if (isOpen()) {
+    <section class="chat-panel no-print" role="dialog" aria-label="Soft Steps AI Rug Concierge">
+      <header class="chat-head">
+        <div class="chat-brand">
+          <span class="chat-avatar" aria-hidden="true">SS</span>
+          <div>
+            <strong>Soft Steps Concierge</strong>
+            <small>AI Rug &amp; Export Assistant</small>
+          </div>
+        </div>
+        <div class="chat-head-actions">
+          <button type="button" class="icon-btn" (click)="clearChat()" title="Clear conversation" aria-label="Clear conversation">
+            ↺
+          </button>
+          <button type="button" class="icon-btn" (click)="close()" title="Close" aria-label="Close chat">
+            ×
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-body">
+        @for (msg of messages(); track msg.id) {
+          <article class="msg" [class.is-user]="msg.role === 'user'" [class.is-error]="msg.error">
+            <div class="bubble">
+              @for (seg of msg.segments; track $index) {
+                @if (seg.type === 'link') {
+                  <a [routerLink]="seg.href || seg.value" class="chat-link" (click)="close()">{{ seg.value }}</a>
+                } @else if (seg.type === 'bold') {
+                  <strong>{{ seg.value }}</strong>
+                } @else {
+                  <span>{{ seg.value }}</span>
+                }
+              }
+            </div>
+            @if (msg.role === 'assistant' && !msg.error && msg.id !== 'welcome') {
+              <span class="source-tag">
+                @if (msg.source === 'cache' || msg.cached) {
+                  Instant · Cached
+                } @else if (msg.source === 'gemini') {
+                  Gemini AI
+                } @else {
+                  Live Catalog
+                }
+              </span>
+            }
+          </article>
+        }
+
+        @if (sending()) {
+          <article class="msg">
+            <div class="bubble typing" aria-label="Typing">
+              <span></span><span></span><span></span>
+            </div>
+          </article>
+        }
+        <div #messagesEnd></div>
+      </div>
+
+      @if (messages().length <= 2) {
+        <div class="quick-chips">
+          @for (prompt of quickPrompts; track prompt) {
+            <button type="button" (click)="sendQuickPrompt(prompt)" [disabled]="sending()">
+              {{ prompt }}
+            </button>
+          }
+        </div>
+      }
+
+      <form class="chat-input" (ngSubmit)="send()" novalidate>
+        <input
+          type="text"
+          name="chatDraft"
+          [(ngModel)]="draft"
+          placeholder="Ask about rugs, sizes, shipping, tracking…"
+          maxlength="1000"
+          autocomplete="off"
+        />
+        <button type="submit" [disabled]="sending() || !draft.trim()" aria-label="Send message">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+          </svg>
+        </button>
+      </form>
+    </section>
+  }
+
+}

@@ -8,11 +8,12 @@ import { StorefrontLayout } from './layouts/storefront/storefront-layout/storefr
 import { NotificationToast } from './shared/components/notification-toast/notification-toast';
 import { CookieConsent } from './shared/components/cookie-consent/cookie-consent';
 import { NetworkBanner } from './shared/components/network-banner/network-banner';
+import { AiChatbot } from './shared/components/ai-chatbot/ai-chatbot';
 import { NetworkStatusService } from './core/services/network-status.service';
 
 @Component({
   selector: 'app-root',
-  imports: [StorefrontLayout, NotificationToast, CookieConsent, NetworkBanner],
+  imports: [StorefrontLayout, NotificationToast, CookieConsent, NetworkBanner, AiChatbot],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
