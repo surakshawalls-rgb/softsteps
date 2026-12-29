@@ -1,1 +1,115 @@
-<p>order-tracking works!</p>
+<section class="track-shell">
+  <div class="mx-auto max-w-6xl px-5 py-10 lg:px-8 lg:py-14">
+
+    <header class="track-head no-print">
+      <div>
+        <h1>Track Your Order</h1>
+        <p class="sub">Enter your Soft Steps Order ID to view live order progress, shipping details, and printable receipt.</p>
+      </div>
+      <a routerLink="/orders" class="ghost-link">View My Orders ({{ orderService.count() }})</a>
+    </header>
+
+    <form class="lookup-card no-print" (ngSubmit)="searchOrder()" novalidate>
+      <div class="lookup-grid">
+        <label class="field">
+          <span>Order ID</span>
+          <input
+            type="text"
+            name="orderId"
+            [ngModel]="orderIdInput()"
+            (ngModelChange)="orderIdInput.set($event)"
+            placeholder="e.g. SSC-20261230-A1B2C3"
+            class="mono-input"
+          />
+        </label>
+
+        <label class="field">
+          <span>Email address <small>(optional · for orders from another device)</small></span>
+          <input
+            type="email"
+            name="email"
+            [ngModel]="emailInput()"
+            (ngModelChange)="emailInput.set($event)"
+            placeholder="you@example.com"
+          />
+        </label>
+
+        <button type="submit" class="search-btn" [disabled]="searching()">
+          {{ searching() ? 'Searching...' : 'Track Order' }}
+        </button>
+      </div>
+
+      @if (orderService.orders().length > 0) {
+        <div class="recent-orders">
+          <span>Recent orders on this device:</span>
+          <div class="chips">
+            @for (saved of orderService.orders().slice(0, 4); track saved.orderNumber) {
+              <button
+                type="button"
+                class="chip"
+                [class.is-active]="trackedOrder()?.orderNumber === saved.orderNumber"
+                (click)="selectSavedOrder(saved.orderNumber)"
+              >
+                {{ saved.orderNumber }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </form>
+
+    @if (errorMessage(); as err) {
+      <div class="alert-error no-print" role="alert">
+        {{ err }}
+      </div>
+    }
+
+    @if (trackedOrder(); as order) {
+
+      <!-- Progress Timeline -->
+      <section class="timeline-card no-print">
+        <div class="timeline-head">
+          <div>
+            <h2>Order Journey</h2>
+            <p>Order <strong class="mono">{{ order.orderNumber }}</strong> · Estimated delivery: {{ order.estimatedDelivery }}</p>
+          </div>
+          @if (order.trackingNumber) {
+            <div class="courier-pill">
+              <span>{{ order.courierName || 'Courier' }}</span>
+              <strong class="mono">{{ order.trackingNumber }}</strong>
+            </div>
+          }
+        </div>
+
+        <ol class="timeline">
+          @for (event of order.events; track event.status) {
+            <li [class.is-done]="event.completed" [class.is-current]="event.current">
+              <span class="dot" aria-hidden="true">{{ event.completed ? '✓' : '' }}</span>
+              <div class="event-copy">
+                <div class="event-title-row">
+                  <strong>{{ event.title }}</strong>
+                  @if (event.timestamp) {
+                    <small>{{ event.timestamp | date: 'medium' }}</small>
+                  } @else {
+                    <small class="pending-label">Upcoming</small>
+                  }
+                </div>
+                <p>{{ event.description }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <!-- Full Printable Receipt -->
+      <app-order-detail [order]="order" [showTrackButton]="false"></app-order-detail>
+
+    } @else if (!searched()) {
+      <div class="hint-panel no-print">
+        <p>Your Order ID is printed on your confirmation screen (format: <strong class="mono">SSC-YYYYMMDD-XXXXXX</strong>).</p>
+        <p>Need assistance with an international shipment? Contact us at <a href="mailto:info@softstepscarpets.com">info&#64;softstepscarpets.com</a> or <a href="tel:+917007131072">+91 70071 31072</a>.</p>
+      </div>
+    }
+
+  </div>
+</section>

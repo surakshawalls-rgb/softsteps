@@ -1,9 +1,58 @@
 <section class="admin-dashboard">
   <header class="dashboard-header">
-    <p class="eyebrow">Soft Steps · Administration</p>
-    <h1>What would you like to manage?</h1>
-    <p>Choose an area to get started. Each workspace has its own focused tools and information.</p>
+    <div class="header-top">
+      <div>
+        <p class="eyebrow">Soft Steps · Administration</p>
+        <h1>What would you like to manage?</h1>
+        <p>Live business snapshot, cached offline-first performance, and quick access to every workspace.</p>
+      </div>
+
+      <div class="status-cluster">
+        <span class="conn-pill" [class.offline]="!network.isOnline()">
+          <span class="dot" aria-hidden="true"></span>
+          {{ network.isOnline() ? 'Online · ' + network.connectionType() : 'Offline · Cached' }}
+        </span>
+        <button type="button" class="cache-btn" (click)="refreshAllCache()" [disabled]="clearingCache()">
+          {{ clearingCache() ? 'Syncing…' : '↻ Refresh cache' }}
+        </button>
+      </div>
+    </div>
+
+    @if (cacheToast()) {
+      <p class="cache-toast" role="status">{{ cacheToast() }}</p>
+    }
   </header>
+
+  <!-- Dynamic Live KPI Widgets -->
+  @if (loadingMetrics()) {
+    <app-skeleton-loader variant="kpi-grid"></app-skeleton-loader>
+  } @else {
+    <section class="kpi-widgets" aria-label="Live store metrics">
+      <a routerLink="/admin/orders" class="kpi-card accent">
+        <span class="kpi-label">Orders &amp; Revenue</span>
+        <strong class="kpi-value">{{ money(metrics().ordersRevenue) }}</strong>
+        <span class="kpi-meta">{{ metrics().ordersCount }} total order{{ metrics().ordersCount === 1 ? '' : 's' }} →</span>
+      </a>
+
+      <a routerLink="/admin/requirements" class="kpi-card">
+        <span class="kpi-label">Open Enquiries</span>
+        <strong class="kpi-value">{{ metrics().openEnquiriesCount }}</strong>
+        <span class="kpi-meta">New customer requests →</span>
+      </a>
+
+      <a routerLink="/admin/products" class="kpi-card">
+        <span class="kpi-label">Verified Rugs</span>
+        <strong class="kpi-value">{{ metrics().productsCount }}</strong>
+        <span class="kpi-meta">Live in storefront →</span>
+      </a>
+
+      <div class="kpi-card cache-widget">
+        <span class="kpi-label">IndexedDB Cache</span>
+        <strong class="kpi-value">{{ cache.entryCount() }}</strong>
+        <span class="kpi-meta">{{ cache.cacheHits() }} cache hit{{ cache.cacheHits() === 1 ? '' : 's' }} · {{ metrics().activeOffersCount }} live offer{{ metrics().activeOffersCount === 1 ? '' : 's' }}</span>
+      </div>
+    </section>
+  }
 
   <nav class="destination-grid" aria-label="Admin workspaces">
     @for (destination of destinations; track destination.route) {

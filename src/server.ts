@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
@@ -6,6 +7,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { handleCreateOrder, handleVerifyPayment } from './server/razorpay-service';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -13,16 +15,31 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Razorpay Standard Checkout API endpoints.
+ * Credentials are read exclusively from server environment variables (.env).
+ * RAZORPAY_KEY_SECRET is never exposed to frontend code.
  */
+app.use('/api', express.json({ limit: '100kb' }));
+
+app.post('/api/create-order', async (req, res) => {
+  try {
+    const result = await handleCreateOrder(req.body ?? {});
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Unhandled error in POST /api/create-order:', err);
+    res.status(500).json({ error: 'Unexpected error while creating payment order.' });
+  }
+});
+
+app.post('/api/verify-payment', (req, res) => {
+  try {
+    const result = handleVerifyPayment(req.body ?? {});
+    res.status(result.status).json(result.body);
+  } catch (err) {
+    console.error('Unhandled error in POST /api/verify-payment:', err);
+    res.status(500).json({ verified: false, error: 'Unexpected error while verifying payment.' });
+  }
+});
 
 /**
  * Serve static files from /browser

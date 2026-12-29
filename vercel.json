@@ -22,6 +22,18 @@
     {
       "source": "/cart",
       "destination": "/index.csr"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/index.csr"
+    },
+    {
+      "source": "/orders",
+      "destination": "/index.csr"
+    },
+    {
+      "source": "/orders/:path*",
+      "destination": "/index.csr"
     }
   ],
   "headers": [
@@ -36,6 +48,33 @@
     },
     {
       "source": "/cart",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/checkout",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/orders",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/orders/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -44,6 +44,38 @@
           <div><dt>Project location</dt><dd>{{ formatValue(item.location) }}</dd></div>
           <div><dt>Submitted</dt><dd>{{ formatDate(item.created_at) }}</dd></div>
         </dl>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+          @if (item.email) {
+            <a
+              routerLink="/admin/communications"
+              [queryParams]="{
+                channel: 'email',
+                template: 'product-enquiry-reply',
+                name: item.name,
+                to: item.email,
+                phone: item.phone,
+                product: formatValue(item.requirement_type) + ' (' + referenceNumber() + ')'
+              }"
+              style="display:inline-flex; align-items:center; min-height:38px; padding:0 16px; border-radius:999px; background:#29261f; color:#fffdf9; font-size:0.74rem; font-weight:700; text-decoration:none;"
+            >
+              Reply via Email →
+            </a>
+          }
+          <a
+            routerLink="/admin/communications"
+            [queryParams]="{
+              channel: 'whatsapp',
+              template: 'product-enquiry-reply',
+              name: item.name,
+              phone: item.phone,
+              product: formatValue(item.requirement_type) + ' (' + referenceNumber() + ')'
+            }"
+            style="display:inline-flex; align-items:center; min-height:38px; padding:0 16px; border-radius:999px; border:1px solid rgba(41,37,31,0.2); color:#29261f; font-size:0.74rem; font-weight:700; text-decoration:none;"
+          >
+            Reply on WhatsApp →
+          </a>
+        </div>
       </section>
 
       <section class="panel project-panel">

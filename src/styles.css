@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    SOFT STEPS — PREMIUM DESIGN SYSTEM
    ========================================================= */
 
@@ -225,5 +225,53 @@ button:disabled {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* =========================================================
+   PRINT RECEIPT / ORDER ID
+   Hides global chrome when printing an order confirmation.
+   ========================================================= */
+@media print {
+  app-site-header,
+  app-site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* =========================================================
+   LUXURY SKELETON SHIMMER (warm parchment/cream palette)
+   ========================================================= */
+.ss-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #f1e9dc 0%,
+    #faf6ef 45%,
+    #f1e9dc 90%
+  );
+  background-size: 220% 100%;
+  animation: ss-shimmer 1.45s ease-in-out infinite;
+}
+
+@keyframes ss-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-skeleton {
+    animation: none;
   }
 }

@@ -8,6 +8,7 @@ import { Product } from '../../../shared/models/product.model';
 import { ProductGallery } from '../product-gallery/product-gallery';
 import { CartService, formatMoney } from '../../../core/services/cart.service';
 import { OfferBadge } from '../../../shared/components/offer-badge/offer-badge';
+import { SkeletonLoader } from '../../../shared/components/skeleton-loader/skeleton-loader';
 /** One size a rug can be bought in. */
 interface SizeOption {
   label: string;
@@ -17,7 +18,7 @@ interface SizeOption {
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, ProductGallery, OfferBadge], 
+  imports: [RouterLink, ProductGallery, OfferBadge, SkeletonLoader], 
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',
 })

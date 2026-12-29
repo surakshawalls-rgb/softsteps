@@ -5,9 +5,6 @@ import { CartService, formatMoney } from '../../../core/services/cart.service';
 import { OfferBadge } from '../../../shared/components/offer-badge/offer-badge';
 import { CartItem } from '../../../shared/models/cart.model';
 
-/** WhatsApp number used across the site (same as the enquiry form). */
-const WHATSAPP_NUMBER = '917007131072';
-
 @Component({
   selector: 'app-cart-page',
   imports: [RouterLink, OfferBadge],
@@ -59,25 +56,5 @@ export class CartPage {
       .filter((name): name is string => !!name);
 
     return Array.from(new Set(names)).join(' & ');
-  }
-
-  /** Opens WhatsApp with the whole cart written out, listed by product code. */
-  get whatsappUrl(): string {
-    const lines = this.cart.items().map(
-      (item, index) =>
-        `${index + 1}. ${item.name} | Code: ${item.productCode} | Size: ${item.size} | Qty: ${item.quantity} | ${formatMoney(this.lineTotal(item), item.currency)}${item.offer ? ` | Offer: ${item.offer.name} (${item.offer.percentOff}% off)` : ''}`,
-    );
-
-    const message = [
-      'Order request: Soft Steps Carpets & Rugs',
-      '',
-      ...lines,
-      '',
-      `Total: ${formatMoney(this.cart.subtotal(), this.cart.currency())}`,
-      '',
-      'Please confirm availability, delivery and payment details.',
-    ].join('\n');
-
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   }
 }

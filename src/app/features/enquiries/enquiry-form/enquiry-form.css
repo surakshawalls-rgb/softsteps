@@ -246,6 +246,119 @@
   font-size: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.selected-rug-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid #e2d4bd;
+  border-left: 4px solid #aa7b47;
+  background: #faf5ec;
+}
+
+.selected-eyebrow {
+  display: block;
+  color: #8a6132;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.selected-rug-banner strong {
+  display: block;
+  margin-top: 2px;
+  color: #29251f;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.selected-rug-banner small {
+  display: block;
+  margin-top: 2px;
+  color: #6b645b;
+  font-size: 0.72rem;
+}
+
+.selected-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.selected-actions a {
+  color: #29251f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.selected-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8f3b32;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.enquiry-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid #f0c2be;
+  border-left: 4px solid #b42318;
+  background: #fef3f2;
+  color: #7a271a;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.ready-primary,
+.ready-secondary {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  font-size: 0.79rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.ready-primary {
+  background: #29261f;
+  color: #fffdf9;
+}
+
+.ready-primary:hover {
+  background: #936a39;
+}
+
+.ready-secondary {
+  border: 1px solid rgba(41, 37, 31, 0.2);
+  background: #fff;
+  color: #29251f;
+}
+
+.ready-secondary:hover {
+  border-color: #29251f;
 }
 
 @media (max-width: 760px) {

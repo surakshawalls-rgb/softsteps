@@ -176,6 +176,66 @@ Warm regards,
     supportedPlaceholders: ['{{buyerName}}', '{{productName}}', '{{senderName}}'],
   },
   {
+    id: 'order-status-update',
+    name: 'Order Status Update',
+    description: 'Notify a buyer that their rug order is confirmed or in production.',
+    emailSubject: 'Update on Your Soft Steps Order {{orderNumber}}',
+    emailBody: `Dear {{buyerName}},
+
+Thank you for your order with Soft Steps Carpets & Rugs (Order ID: {{orderNumber}}).
+
+We wanted to share a quick update on your handcrafted rug order. Our team is currently preparing your piece(s) at our Bhadohi studio and keeping careful track of weave, pile finish, and quality inspection.
+
+You can track your order anytime at:
+{{website}}orders/track
+
+If you have any questions, simply reply to this email.
+
+Warm regards,
+{{senderName}}
+{{senderEmail}}`,
+    whatsappBody: `Hello {{buyerName}}! Here is an update on your Soft Steps order {{orderNumber}}.
+
+Our studio team in Bhadohi is carefully preparing your rug(s). You can track your order anytime at {{website}}orders/track
+
+Feel free to message us here if you have any questions.
+
+Warm regards,
+{{senderName}}`,
+    supportedPlaceholders: ['{{buyerName}}', '{{orderNumber}}', '{{senderName}}', '{{senderEmail}}', '{{website}}'],
+  },
+  {
+    id: 'shipping-dispatch-update',
+    name: 'Shipping & Tracking Update',
+    description: 'Send dispatch confirmation with courier partner and tracking number.',
+    emailSubject: 'Your Soft Steps Order {{orderNumber}} Has Shipped!',
+    emailBody: `Dear {{buyerName}},
+
+Great news! Your order {{orderNumber}} has passed quality inspection and has been dispatched.
+
+Courier partner: {{courierName}}
+Tracking number: {{trackingNumber}}
+
+You can also view your order timeline and receipt at:
+{{website}}orders/track
+
+Thank you for choosing Soft Steps Carpets & Rugs. We hope you love your rug!
+
+Warm regards,
+{{senderName}}
+{{senderEmail}}`,
+    whatsappBody: `Hello {{buyerName}}! Your Soft Steps order {{orderNumber}} has been dispatched.
+
+Courier: {{courierName}}
+Tracking #: {{trackingNumber}}
+
+Track anytime: {{website}}orders/track
+
+Warm regards,
+{{senderName}}`,
+    supportedPlaceholders: ['{{buyerName}}', '{{orderNumber}}', '{{courierName}}', '{{trackingNumber}}', '{{senderName}}', '{{website}}'],
+  },
+  {
     id: 'custom-order-discussion',
     name: 'Custom Order Discussion',
     description: 'Start a detailed conversation on bespoke manufacturing requirements.',

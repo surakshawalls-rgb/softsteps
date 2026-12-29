@@ -3,9 +3,8 @@
     <a routerLink="/shop" class="back-link">← Back to collection</a>
 
     @if (loading()) {
-      <div class="state-panel" aria-live="polite">
-        <span class="loading-spinner"></span>
-        <p>Loading product details...</p>
+      <div class="py-6">
+        <app-skeleton-loader variant="product-detail"></app-skeleton-loader>
       </div>
     } @else if (errorMessage) {
       <div class="state-panel">

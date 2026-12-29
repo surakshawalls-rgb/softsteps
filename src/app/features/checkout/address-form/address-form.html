@@ -1,1 +1,134 @@
-<p>address-form works!</p>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="addr-form">
+
+  <div class="field-group">
+    <span class="group-label">Address type</span>
+    <div class="type-pills" role="radiogroup" aria-label="Address type">
+      @for (type of addressTypes; track type.value) {
+        <button
+          type="button"
+          class="type-pill"
+          [class.is-active]="form.controls.addressType.value === type.value"
+          (click)="selectType(type.value)"
+        >
+          {{ type.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <label class="field">
+      <span>Full name <em>*</em></span>
+      <input type="text" formControlName="fullName" placeholder="e.g. Aarav Sharma / Sarah Jenkins" autocomplete="name" />
+      @if (hasError('fullName')) {
+        <small class="err">Please enter the recipient's full name.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Email address <em>*</em></span>
+      <input type="email" formControlName="email" placeholder="For order confirmation & tracking" autocomplete="email" />
+      @if (hasError('email')) {
+        <small class="err">Please enter a valid email address.</small>
+      }
+    </label>
+  </div>
+
+  <div class="grid-2">
+    <label class="field">
+      <span>Country / Region <em>*</em></span>
+      <select formControlName="countryCode" (change)="onCountryChange()" autocomplete="country">
+        @for (c of countries; track c.code) {
+          <option [value]="c.code">{{ c.name }} ({{ c.dialCode }})</option>
+        }
+      </select>
+    </label>
+
+    <div class="field">
+      <span>Phone number <em>*</em></span>
+      <div class="phone-row">
+        <input type="text" formControlName="phoneCountryCode" class="dial-input" aria-label="Country dial code" />
+        <input type="tel" formControlName="phoneNumber" placeholder="Mobile or landline" autocomplete="tel-national" />
+      </div>
+      @if (hasError('phoneNumber') || hasError('phoneCountryCode')) {
+        <small class="err">Enter a valid contact number for courier delivery.</small>
+      }
+    </div>
+  </div>
+
+  <label class="field">
+    <span>Street address / Building <em>*</em></span>
+    <input type="text" formControlName="addressLine1" placeholder="House number, street name, building" autocomplete="address-line1" />
+    @if (hasError('addressLine1')) {
+      <small class="err">Please enter your street address.</small>
+    }
+  </label>
+
+  <label class="field">
+    <span>Apartment, suite, floor or landmark <small class="opt">(optional)</small></span>
+    <input type="text" formControlName="addressLine2" placeholder="Apt, unit, floor, villa or nearby landmark" autocomplete="address-line2" />
+  </label>
+
+  <div class="grid-3">
+    <label class="field">
+      <span>City / Town <em>*</em></span>
+      <input type="text" formControlName="city" placeholder="City" autocomplete="address-level2" />
+      @if (hasError('city')) {
+        <small class="err">City is required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>{{ selectedCountry.regionLabel }} <em>*</em></span>
+      <input type="text" formControlName="stateOrProvince" [placeholder]="selectedCountry.regionLabel" autocomplete="address-level1" />
+      @if (hasError('stateOrProvince')) {
+        <small class="err">{{ selectedCountry.regionLabel }} is required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>{{ selectedCountry.postalLabel }} <em>*</em></span>
+      <input type="text" formControlName="postalCode" [placeholder]="selectedCountry.postalLabel" autocomplete="postal-code" />
+      @if (hasError('postalCode')) {
+        <small class="err">{{ selectedCountry.postalLabel }} is required.</small>
+      }
+    </label>
+  </div>
+
+  <div class="grid-2">
+    <label class="field">
+      <span>Company / Studio name <small class="opt">(optional)</small></span>
+      <input type="text" formControlName="companyName" placeholder="For commercial or hospitality orders" autocomplete="organization" />
+    </label>
+
+    <label class="field">
+      <span>Tax ID / GST / VAT / EORI <small class="opt">(optional)</small></span>
+      <input type="text" formControlName="taxId" placeholder="Helpful for international customs clearance" />
+    </label>
+  </div>
+
+  <div class="grid-2">
+    <label class="field">
+      <span>Address label <small class="opt">(optional)</small></span>
+      <input type="text" formControlName="label" placeholder="e.g. London Flat, Mumbai Office" />
+    </label>
+
+    <label class="field">
+      <span>Delivery instructions <small class="opt">(optional)</small></span>
+      <input type="text" formControlName="deliveryInstructions" placeholder="Gate code, concierge, preferred time" />
+    </label>
+  </div>
+
+  <label class="checkbox-row">
+    <input type="checkbox" formControlName="isDefault" />
+    <span>Save as my default shipping address for future orders</span>
+  </label>
+
+  <div class="actions">
+    <button type="submit" class="btn-save">{{ submitLabel }}</button>
+    @if (showCancel) {
+      <button type="button" class="btn-cancel" (click)="cancel.emit()">Cancel</button>
+    }
+  </div>
+
+</form>

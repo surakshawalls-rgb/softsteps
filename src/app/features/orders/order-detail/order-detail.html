@@ -1,1 +1,202 @@
-<p>order-detail works!</p>
+<article class="receipt-wrap">
+
+  @if (showSuccessBanner) {
+    <div class="success-banner" role="status" aria-live="polite">
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.5l4.2 4.2L19 7"></path>
+        </svg>
+      </div>
+      <div>
+        <p class="success-eyebrow">Payment Verified · Order Confirmed</p>
+        <h2>Your order has been submitted!</h2>
+        <p class="success-sub">
+          Thank you, <strong>{{ order.customerName }}</strong>. We have received your order
+          and saved your Order ID for tracking. A summary can be printed or saved as PDF below.
+        </p>
+      </div>
+    </div>
+  }
+
+  <!-- Printable receipt sheet -->
+  <section class="receipt-card" id="printable-order-receipt">
+
+    <header class="receipt-head">
+      <div class="receipt-brand">
+        <span class="brand-mark" aria-hidden="true">SS</span>
+        <div>
+          <strong>Soft Steps Carpets &amp; Rugs</strong>
+          <small>Handcrafted Luxury Carpets · Bhadohi, India</small>
+          <small>info&#64;softstepscarpets.com · +91 70071 31072</small>
+        </div>
+      </div>
+
+      <div class="order-id-box">
+        <span class="label">Order Number</span>
+        <strong class="order-num">{{ order.orderNumber }}</strong>
+        <span class="status-pill" [attr.data-tone]="statusMeta.tone">{{ statusMeta.label }}</span>
+      </div>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="label">Order Date</span>
+        <strong>{{ order.createdAt | date: 'medium' }}</strong>
+      </div>
+      <div class="meta-item">
+        <span class="label">Payment Reference</span>
+        <strong class="mono">{{ order.razorpayPaymentId }}</strong>
+      </div>
+      <div class="meta-item">
+        <span class="label">Payment Status</span>
+        <strong class="paid-text">Paid ({{ order.paymentMethod }})</strong>
+      </div>
+      <div class="meta-item">
+        <span class="label">Estimated Delivery</span>
+        <strong>{{ order.estimatedDelivery }}</strong>
+      </div>
+    </div>
+
+    <div class="info-columns">
+      <div class="info-block">
+        <h3>Shipping Address</h3>
+        <p class="addr-name">{{ order.shippingAddress.fullName }}</p>
+        @if (order.shippingAddress.companyName) {
+          <p>{{ order.shippingAddress.companyName }}</p>
+        }
+        <p>{{ order.shippingAddress.addressLine1 }}</p>
+        @if (order.shippingAddress.addressLine2) {
+          <p>{{ order.shippingAddress.addressLine2 }}</p>
+        }
+        <p>
+          {{ order.shippingAddress.city }}, {{ order.shippingAddress.stateOrProvince }}
+          {{ order.shippingAddress.postalCode }}
+        </p>
+        <p class="addr-country">{{ order.shippingAddress.countryName }}</p>
+        <p class="addr-contact">Phone: {{ order.customerPhone }}</p>
+        <p class="addr-contact">Email: {{ order.customerEmail }}</p>
+        @if (order.shippingAddress.taxId) {
+          <p class="addr-contact">Tax / GST / VAT / EORI: {{ order.shippingAddress.taxId }}</p>
+        }
+      </div>
+
+      <div class="info-block">
+        <h3>Order &amp; Payment Details</h3>
+        <p><strong>Razorpay Order ID:</strong> <span class="mono">{{ order.razorpayOrderId }}</span></p>
+        <p><strong>Items Ordered:</strong> {{ order.itemCount }} {{ order.itemCount === 1 ? 'rug' : 'rugs' }}</p>
+        <p><strong>Currency:</strong> {{ order.currency }}</p>
+        @if (order.trackingNumber) {
+          <p><strong>Courier:</strong> {{ order.courierName || 'International Express' }}</p>
+          <p><strong>Tracking #:</strong> <span class="mono">{{ order.trackingNumber }}</span></p>
+        } @else {
+          <p class="note-muted">Tracking number will be shared once dispatched from our Bhadohi studio.</p>
+        }
+        @if (order.orderNotes || order.shippingAddress.deliveryInstructions) {
+          <p class="order-note">
+            <strong>Notes:</strong>
+            {{ order.orderNotes || order.shippingAddress.deliveryInstructions }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="items-section">
+      <h3>Ordered Rugs</h3>
+      <div class="table-scroll">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Code</th>
+              <th>Size</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit Price</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of order.items; track item.productCode + '|' + item.size) {
+              <tr>
+                <td>
+                  <div class="item-cell">
+                    @if (item.imageUrl) {
+                      <img [src]="item.imageUrl" [alt]="item.name" class="item-thumb no-print-img" />
+                    }
+                    <div>
+                      <strong>{{ item.name }}</strong>
+                      @if (item.offerName) {
+                        <small class="offer-tag">{{ item.offerName }} ({{ item.offerPercentOff }}% off)</small>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ item.productCode }}</td>
+                <td>{{ item.size }}</td>
+                <td class="num">{{ item.quantity }}</td>
+                <td class="num">{{ money(item.unitPrice, item.currency) }}</td>
+                <td class="num"><strong>{{ money(item.lineTotal, item.currency) }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="totals-box">
+      <dl>
+        @if (order.offerSavings > 0) {
+          <div>
+            <dt>Subtotal before offers</dt>
+            <dd class="was">{{ money(order.subtotalBeforeOffers, order.currency) }}</dd>
+          </div>
+          <div class="save-row">
+            <dt>Offer savings</dt>
+            <dd>− {{ money(order.offerSavings, order.currency) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Items subtotal</dt>
+          <dd>{{ money(order.subtotal, order.currency) }}</dd>
+        </div>
+        <div>
+          <dt>Shipping &amp; Export Handling</dt>
+          <dd>{{ order.shippingFee > 0 ? money(order.shippingFee, order.currency) : 'Confirmed by studio' }}</dd>
+        </div>
+        <div class="grand-total">
+          <dt>Amount Paid</dt>
+          <dd>{{ money(order.totalAmount, order.currency) }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <footer class="receipt-foot print-only">
+      <p>Thank you for choosing Soft Steps Carpets &amp; Rugs. Save this Order Number ({{ order.orderNumber }}) to track your order anytime.</p>
+    </footer>
+  </section>
+
+  <!-- Action buttons (hidden when printing) -->
+  <div class="receipt-actions no-print">
+    <button type="button" class="btn-primary" (click)="printReceipt()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 9V3h12v6"></path>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="7"></rect>
+      </svg>
+      Print Order ID &amp; Receipt
+    </button>
+
+    <button type="button" class="btn-secondary" (click)="copyOrderId()">
+      {{ copied() ? '✓ Order ID Copied' : 'Copy Order ID' }}
+    </button>
+
+    @if (showTrackButton) {
+      <a class="btn-secondary" [routerLink]="['/orders/track']" [queryParams]="{ orderId: order.orderNumber }">
+        Track this Order →
+      </a>
+    }
+
+    <a class="btn-ghost" routerLink="/orders">View My Orders</a>
+    <a class="btn-ghost" routerLink="/shop">Continue Shopping</a>
+  </div>
+
+</article>

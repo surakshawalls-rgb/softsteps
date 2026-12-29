@@ -14,8 +14,8 @@
       @if (cart.items().length > 0) {
         <ol class="steps" aria-label="How ordering works">
           <li class="is-current"><span>1</span>Review your cart</li>
-          <li><span>2</span>Send your order request</li>
-          <li><span>3</span>We confirm freight and delivery</li>
+          <li><span>2</span>Shipping &amp; details</li>
+          <li><span>3</span>Pay &amp; confirm</li>
         </ol>
       }
     </header>
@@ -26,6 +26,7 @@
         <p class="empty-title">Your cart is waiting for its first rug</p>
         <p>Every Soft Steps rug is handcrafted in India and made to your space. Start with the collection.</p>
         <a routerLink="/shop" class="cta">Explore the collection</a>
+        <a routerLink="/orders/track" class="back-shop">Track an existing order →</a>
       </div>
 
     } @else {
@@ -97,10 +98,13 @@
           <ul class="assurance" aria-label="Why choose Soft Steps">
             <li>Handcrafted in India</li>
             <li>Custom sizes &amp; colours</li>
-            <li>Export support worldwide</li>
+            <li>Insured worldwide export</li>
           </ul>
 
-          <a routerLink="/shop" class="back-shop">← Continue shopping</a>
+          <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:center;">
+            <a routerLink="/shop" class="back-shop">← Continue shopping</a>
+            <a routerLink="/orders/track" class="back-shop">Track an order</a>
+          </div>
 
         </div>
 
@@ -122,18 +126,18 @@
             <strong>{{ money(cart.subtotal(), cart.currency()) }}</strong>
           </div>
 
-          <a class="cta" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
+          <a class="cta" routerLink="/checkout">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"></path>
-              <path d="M8.9 8.7c.3 3 2.6 5.3 5.6 5.8l1.2-1.3-2-1-.9.7a4.4 4.4 0 0 1-2.1-2.1l.7-.9-1-2Z"></path>
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M3 10h18"></path>
             </svg>
-            Send order request on WhatsApp
+            Proceed to Checkout
           </a>
 
           <ul class="promise">
-            <li>No payment is taken on the website</li>
-            <li>Our team confirms freight, taxes and delivery with you on WhatsApp</li>
-            <li>Need a different size or colour? We make to your measurements</li>
+            <li>Enter or select your international shipping address on the next step</li>
+            <li>Secure online payment via Razorpay — Cards, UPI, Netbanking &amp; Wallets</li>
+            <li>Receive an instant Order ID, printable receipt &amp; order tracking</li>
           </ul>
 
           <a routerLink="/custom-requirement" class="ghost">Add a custom requirement</a>
@@ -143,13 +147,13 @@
 
       </div>
 
-      <!-- phones: the total and the order button stay in reach while scrolling -->
+      <!-- phones: the total and checkout button stay in reach while scrolling -->
       <div class="mobile-checkout">
         <div>
           <span>Subtotal</span>
           <strong>{{ money(cart.subtotal(), cart.currency()) }}</strong>
         </div>
-        <a class="cta" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">Send order request</a>
+        <a class="cta" routerLink="/checkout">Proceed to Checkout</a>
       </div>
 
     }
