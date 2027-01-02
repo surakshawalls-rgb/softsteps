@@ -1,0 +1,259 @@
+:host {
+  display: block;
+  --ink: #29251f;
+  --line: #e6dfd3;
+  --gold-deep: #9a6c34;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+
+.orders-shell {
+  min-height: 68vh;
+  background: linear-gradient(180deg, #f6f1e8 0, #fcfbf8 380px);
+  color: var(--ink);
+}
+
+.orders-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 28px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.sub {
+  margin: 8px 0 0;
+  color: #6b655d;
+  font-size: 14.5px;
+}
+
+.track-cta,
+.btn-dark,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.track-cta,
+.btn-dark {
+  border: 0;
+  background: var(--ink);
+  color: #f6efe3;
+}
+
+.track-cta:hover,
+.btn-dark:hover {
+  background: var(--gold-deep);
+}
+
+.btn-outline {
+  border: 1px solid #d5ccbd;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.btn-outline:hover {
+  border-color: var(--ink);
+}
+
+.back-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--gold-deep);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 46px 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 30px;
+}
+
+.empty p {
+  margin: 0;
+  color: #6b655d;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.orders-list {
+  display: grid;
+  gap: 18px;
+}
+
+.order-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 18px 36px -32px rgba(41, 37, 31, 0.45);
+}
+
+.order-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  background: #f8f4ec;
+}
+
+.order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+}
+
+.order-meta > div {
+  display: grid;
+  gap: 2px;
+}
+
+.label {
+  color: #787066;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+}
+
+.status-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #eef5ef;
+  color: #2f5a3a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill[data-tone='gold'] {
+  background: #fbf3e4;
+  color: #8a5e27;
+}
+
+.status-pill[data-tone='blue'] {
+  background: #e9f2fc;
+  color: #1f4f82;
+}
+
+.status-pill[data-tone='red'] {
+  background: #fdecec;
+  color: #991b1b;
+}
+
+.order-body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px 28px;
+  padding: 20px 22px;
+}
+
+.item-thumbs {
+  display: grid;
+  gap: 12px;
+  min-width: 240px;
+  flex: 1;
+}
+
+.thumb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.thumb {
+  display: grid;
+  width: 52px;
+  height: 64px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f3ece0;
+  color: var(--gold-deep);
+  font-family: Georgia, serif;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-row strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.thumb-row small {
+  color: #70695f;
+  font-size: 12.5px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .orders-shell {
+    background: #fff;
+  }
+}

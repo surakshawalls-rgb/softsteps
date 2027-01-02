@@ -1,10 +1,14 @@
 <section class="composer-shell">
   <header class="composer-header">
     <div>
-      <p class="eyebrow">New Message</p>
+      <p class="eyebrow">Communications Hub</p>
       <h1>Message composer</h1>
     </div>
-    <a class="secondary-button" routerLink="/admin">Back to dashboard</a>
+    <div class="header-links">
+      <a class="secondary-button" routerLink="/admin/orders">Orders</a>
+      <a class="secondary-button" routerLink="/admin/requirements">Enquiries</a>
+      <a class="secondary-button" routerLink="/admin">Dashboard</a>
+    </div>
   </header>
 
   <div class="composer-grid">
@@ -34,12 +38,12 @@
       <div class="field-row">
         <div class="field-group">
           <label for="recipientName">Recipient name</label>
-          <input id="recipientName" type="text" [(ngModel)]="recipientName" (ngModelChange)="syncTemplate()" placeholder="e.g. Rahul Sharma" />
+          <input id="recipientName" type="text" [(ngModel)]="recipientName" (ngModelChange)="onFieldChange()" placeholder="e.g. Rahul Sharma" />
         </div>
 
         <div class="field-group">
           <label for="recipientCompany">Recipient company</label>
-          <input id="recipientCompany" type="text" [(ngModel)]="recipientCompany" (ngModelChange)="syncTemplate()" placeholder="Optional" />
+          <input id="recipientCompany" type="text" [(ngModel)]="recipientCompany" (ngModelChange)="onFieldChange()" placeholder="Optional" />
         </div>
       </div>
 
@@ -58,7 +62,7 @@
 
         <div class="field-group">
           <label for="productName">Product or project reference</label>
-          <input id="productName" type="text" [(ngModel)]="productName" (ngModelChange)="syncTemplate()" placeholder="Optional" />
+          <input id="productName" type="text" [(ngModel)]="productName" (ngModelChange)="onFieldChange()" placeholder="Optional" />
         </div>
       </div>
 
@@ -69,20 +73,41 @@
             <option [value]="template.id">{{ template.name }}</option>
           }
         </select>
+        <small class="hint-text">{{ selectedTemplate.description }}</small>
       </div>
+
+      @if (isOrderTemplate) {
+        <div class="field-row-3">
+          <div class="field-group">
+            <label for="orderNumber">Order ID</label>
+            <input id="orderNumber" type="text" [(ngModel)]="orderNumber" (ngModelChange)="onFieldChange()" placeholder="SSC-20261230-XXXXXX" />
+          </div>
+          <div class="field-group">
+            <label for="courierName">Courier partner</label>
+            <input id="courierName" type="text" [(ngModel)]="courierName" (ngModelChange)="onFieldChange()" placeholder="DHL Express / FedEx" />
+          </div>
+          <div class="field-group">
+            <label for="trackingNumber">Tracking #</label>
+            <input id="trackingNumber" type="text" [(ngModel)]="trackingNumber" (ngModelChange)="onFieldChange()" placeholder="AWB number" />
+          </div>
+        </div>
+      }
 
       <div class="field-group">
         <label for="messageContext">Optional additional context</label>
-        <textarea id="messageContext" rows="4" [(ngModel)]="messageContext" (ngModelChange)="syncTemplate()" placeholder="Add any project notes, quantities, references, or follow-up details."></textarea>
+        <textarea id="messageContext" rows="3" [(ngModel)]="messageContext" (ngModelChange)="onFieldChange()" placeholder="Add any project notes, quantities, references, or follow-up details."></textarea>
       </div>
 
       @if (channel === 'email') {
         <div class="field-group attachment-picker">
-          <label for="emailAttachments">Product images or catalogue (optional)</label>
+          <label for="emailAttachments">Product images or catalogue (optional · {{ attachments.length }}/{{ maxAttachments }} files)</label>
           <input id="emailAttachments" type="file"
             accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
             multiple (change)="onAttachmentSelection($event)" />
-          <small>JPG, PNG, WebP or PDF. Maximum 5 MB combined per email.</small>
+          <div class="size-meter">
+            <div class="size-bar"><span [style.width.%]="attachmentPercent"></span></div>
+            <small>{{ (totalAttachmentBytes / (1024 * 1024)).toFixed(2) }} / 5.00 MB (JPG, PNG, WebP, PDF)</small>
+          </div>
           @if (attachments.length) {
             <ul class="attachment-list">
               @for (file of attachments; track file.filename; let i = $index) {
@@ -95,22 +120,43 @@
           }
         </div>
       }
+
       @if (channel === 'email') {
         <div class="field-group">
           <label for="emailSubject">Email subject</label>
-          <input id="emailSubject" type="text" [(ngModel)]="emailSubject" />
+          <input id="emailSubject" type="text" [(ngModel)]="emailSubject" maxlength="200" />
         </div>
       }
 
       <div class="field-group">
-        <label for="messageBody">Editable message body</label>
-        <textarea id="messageBody" rows="12" [(ngModel)]="messageBody"></textarea>
+        <div class="label-row">
+          <label for="messageBody">
+            Editable message body
+            @if (bodyManuallyEdited) {
+              <span class="edited-badge">Customized</span>
+            }
+          </label>
+          <div class="mini-actions">
+            <span class="char-count">{{ messageBody.length }} chars</span>
+            <button type="button" class="text-btn" (click)="copyBody()">{{ copied ? '✓ Copied' : 'Copy' }}</button>
+            @if (bodyManuallyEdited) {
+              <button type="button" class="text-btn" (click)="resetToTemplate()">Reset to template</button>
+            }
+          </div>
+        </div>
+        <textarea id="messageBody" rows="12" [(ngModel)]="messageBody" (ngModelChange)="onBodyInput()"></textarea>
       </div>
+
+      @if (unresolvedPlaceholders.length > 0) {
+        <div class="status-message warn">
+          Unreplaced placeholder(s) detected: <strong>{{ unresolvedPlaceholders.join(', ') }}</strong>
+        </div>
+      }
 
       <div class="action-row">
         @if (channel === 'email') {
           <button type="button" class="primary-button" (click)="sendEmail()" [disabled]="isSubmitting">
-            {{ isSubmitting ? 'Sending...' : 'Send email' }}
+            {{ isSubmitting ? 'Sending…' : attachments.length ? 'Send email with ' + attachments.length + ' file(s)' : 'Send email' }}
           </button>
         } @else {
           <button type="button" class="primary-button" (click)="openWhatsApp()">Open WhatsApp</button>
@@ -118,44 +164,75 @@
       </div>
 
       @if (successMessage) {
-        <div class="status-message success">{{ successMessage }}</div>
+        <div class="status-message success" role="status">{{ successMessage }}</div>
       }
 
       @if (errorMessage) {
-        <div class="status-message error">{{ errorMessage }}</div>
+        <div class="status-message error" role="alert">{{ errorMessage }}</div>
       }
     </section>
 
-    <aside class="panel preview-panel">
-      <div class="panel-header">
-        <h2>Preview</h2>
-      </div>
+    <aside class="aside-stack">
+      <div class="panel preview-panel">
+        <div class="panel-header">
+          <h2>Live Preview</h2>
+        </div>
 
-      <div class="preview-card">
-        @if (channel === 'email') {
-          <div class="preview-meta">
-            <span>To</span>
-            <strong>{{ recipientEmail || 'buyer@example.com' }}</strong>
-          </div>
-          <div class="preview-meta">
-            <span>From</span>
-            <strong>{{ businessDetails.businessEmail }}</strong>
-          </div>
-          <div class="preview-meta">
-            <span>Subject</span>
-            <strong>{{ emailSubject || 'Untitled email' }}</strong>
-          </div>
-        } @else {
-          <div class="preview-meta">
-            <span>WhatsApp</span>
-            <strong>{{ recipientPhone || '+91 98765 43210' }}</strong>
-          </div>
-        }
+        <div class="preview-card">
+          @if (channel === 'email') {
+            <div class="preview-meta">
+              <span>To</span>
+              <strong>{{ recipientEmail || 'buyer@example.com' }}</strong>
+            </div>
+            <div class="preview-meta">
+              <span>From</span>
+              <strong>{{ businessDetails.businessEmail }}</strong>
+            </div>
+            <div class="preview-meta">
+              <span>Subject</span>
+              <strong>{{ emailSubject || 'Untitled email' }}</strong>
+            </div>
+            @if (attachments.length) {
+              <div class="preview-meta">
+                <span>Attachments</span>
+                <strong>{{ attachments.length }} file(s) · {{ (totalAttachmentBytes / 1024).toFixed(0) }} KB</strong>
+              </div>
+            }
+          } @else {
+            <div class="preview-meta">
+              <span>WhatsApp</span>
+              <strong>{{ recipientPhone || '+91 98765 43210' }}</strong>
+            </div>
+          }
 
-        <div class="preview-content">
-          <pre>{{ messageBody || 'Message preview will appear here.' }}</pre>
+          <div class="preview-content">
+            <pre>{{ messageBody || 'Message preview will appear here.' }}</pre>
+          </div>
         </div>
       </div>
+
+      @if (recentHistory.length > 0) {
+        <div class="panel history-panel">
+          <div class="panel-header history-head">
+            <h2>Recent Sent ({{ recentHistory.length }})</h2>
+            <button type="button" class="text-btn" (click)="clearHistory()">Clear</button>
+          </div>
+          <ul class="history-list">
+            @for (item of recentHistory; track item.id) {
+              <li>
+                <button type="button" class="history-item" (click)="restoreFromHistory(item)">
+                  <div class="history-top">
+                    <span class="channel-tag" [class.wa]="item.channel === 'whatsapp'">{{ item.channel }}</span>
+                    <small>{{ item.sentAt | date: 'short' }}</small>
+                  </div>
+                  <strong>{{ item.recipientName }}</strong>
+                  <span class="history-sub">{{ item.subject }}@if (item.attachmentCount) { · {{ item.attachmentCount }} file(s)}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </aside>
   </div>
 </section>

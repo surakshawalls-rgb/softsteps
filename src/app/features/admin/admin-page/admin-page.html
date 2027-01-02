@@ -1,144 +1,67 @@
 <section class="admin-dashboard">
   <header class="dashboard-header">
-    <div>
-      <p class="eyebrow">Overview</p>
-      <h1>Admin Communication Centre</h1>
-    </div>
-    <a class="primary-button" routerLink="/admin/communications">New message</a>
-  </header>
-
-  <app-admin-whats-new></app-admin-whats-new>
-
-  <div class="stats-grid">
-    <article class="stat-card">
-      <span class="stat-label">Communication channels</span>
-      <strong>2</strong>
-      <small>Email + WhatsApp</small>
-    </article>
-    <article class="stat-card">
-      <span class="stat-label">Templates</span>
-      <strong>5</strong>
-      <small>Professional starter messages</small>
-    </article>
-    <article class="stat-card">
-      <span class="stat-label">Current focus</span>
-      <strong>Sales</strong>
-      <small>Buyer and export enquiries</small>
-    </article>
-  </div>
-
-  <div class="content-grid">
-    <section class="panel">
-      <div class="panel-header">
-        <h2>Email</h2>
-      </div>
-      <p>
-        Send polished email messages from <strong>info@softstepscarpets.com</strong> using verified business templates.
-      </p>
-      <ul class="feature-list">
-        <li>Editable subject and body</li>
-        <li>Business signature included</li>
-        <li>Server-side validation before delivery</li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <h2>WhatsApp</h2>
-      </div>
-      <p>
-        Use click-to-chat with the recipient number and a prefilled message. The user confirms and sends it in WhatsApp.
-      </p>
-      <ul class="feature-list">
-        <li>Recipient number validation</li>
-        <li>Editable message preview</li>
-        <li>Direct open-in-app workflow</li>
-      </ul>
-    </section>
-  </div>
-
-  <section class="panel wide-panel custom-requirements-table">
-    <div class="panel-header requirements-heading">
+    <div class="header-top">
       <div>
-        <p class="eyebrow">Customer enquiries</p>
-        <h2>Custom Requirement Submissions</h2>
-        <p class="requirements-description">
-          Latest customer requests submitted through the public website.
-        </p>
+        <p class="eyebrow">Soft Steps · Administration</p>
+        <h1>What would you like to manage?</h1>
+        <p>Live business snapshot, cached offline-first performance, and quick access to every workspace.</p>
       </div>
 
-      <button
-        type="button"
-        class="requirements-refresh"
-        (click)="loadRequirements()"
-        [disabled]="requirementsLoading"
-      >
-        {{ requirementsLoading ? 'Loading...' : 'Refresh' }}
-      </button>
-    </div>
-
-    @if (requirementsLoading) {
-      <div class="requirements-state" role="status">
-        Loading custom requirement submissions...
-      </div>
-    } @else if (requirementsError) {
-      <div class="requirements-state requirements-error" role="alert">
-        <p>{{ requirementsError }}</p>
-        <button type="button" class="requirements-refresh" (click)="loadRequirements()">
-          Try again
+      <div class="status-cluster">
+        <span class="conn-pill" [class.offline]="!network.isOnline()">
+          <span class="dot" aria-hidden="true"></span>
+          {{ network.isOnline() ? 'Online · ' + network.connectionType() : 'Offline · Cached' }}
+        </span>
+        <button type="button" class="cache-btn" (click)="refreshAllCache()" [disabled]="clearingCache()">
+          {{ clearingCache() ? 'Syncing…' : '↻ Refresh cache' }}
         </button>
       </div>
-    } @else if (requirements.length === 0) {
-      <div class="requirements-state">
-        <strong>No submissions found</strong>
-        <p>New custom requirements will appear here when customers submit the form.</p>
-      </div>
-    } @else {
-      <div class="requirements-summary">
-        Showing {{ requirementsCount }} latest submission(s), up to 50 records.
-      </div>
+    </div>
 
-      <div class="requirements-table-wrap">
-        <table class="requirements-table">
-          <thead>
-            <tr>
-              <th scope="col">Reference</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Requirement</th>
-              <th scope="col">Project size</th>
-              <th scope="col">Material</th>
-              <th scope="col">Status</th>
-              <th scope="col">Submitted</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of requirements; track item.id) {
-              <tr>
-                <td class="requirement-reference">#{{ item.reference_number }}</td>
-                <td>
-                  <strong class="requirement-customer">{{ item.name }}</strong>
-                  @if (item.email) {
-                    <span class="requirement-email">{{ item.email }}</span>
-                  }
-                </td>
-                <td class="requirement-phone">{{ item.phone }}</td>
-                <td>{{ formatRequirementType(item.requirement_type) }}</td>
-                <td>{{ item.project_size || '—' }}</td>
-                <td>{{ item.material || '—' }}</td>
-                <td>
-                  <span class="requirement-status">
-                    {{ formatStatus(item.status) }}
-                  </span>
-                </td>
-                <td class="requirement-date">
-                  {{ formatSubmissionDate(item.created_at) }}
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    @if (cacheToast()) {
+      <p class="cache-toast" role="status">{{ cacheToast() }}</p>
     }
-  </section>
+  </header>
+
+  <!-- Dynamic Live KPI Widgets -->
+  @if (loadingMetrics()) {
+    <app-skeleton-loader variant="kpi-grid"></app-skeleton-loader>
+  } @else {
+    <section class="kpi-widgets" aria-label="Live store metrics">
+      <a routerLink="/admin/orders" class="kpi-card accent">
+        <span class="kpi-label">Orders &amp; Revenue</span>
+        <strong class="kpi-value">{{ money(metrics().ordersRevenue) }}</strong>
+        <span class="kpi-meta">{{ metrics().ordersCount }} total order{{ metrics().ordersCount === 1 ? '' : 's' }} →</span>
+      </a>
+
+      <a routerLink="/admin/requirements" class="kpi-card">
+        <span class="kpi-label">Open Enquiries</span>
+        <strong class="kpi-value">{{ metrics().openEnquiriesCount }}</strong>
+        <span class="kpi-meta">New customer requests →</span>
+      </a>
+
+      <a routerLink="/admin/products" class="kpi-card">
+        <span class="kpi-label">Verified Rugs</span>
+        <strong class="kpi-value">{{ metrics().productsCount }}</strong>
+        <span class="kpi-meta">Live in storefront →</span>
+      </a>
+
+      <div class="kpi-card cache-widget">
+        <span class="kpi-label">IndexedDB Cache</span>
+        <strong class="kpi-value">{{ cache.entryCount() }}</strong>
+        <span class="kpi-meta">{{ cache.cacheHits() }} cache hit{{ cache.cacheHits() === 1 ? '' : 's' }} · {{ metrics().activeOffersCount }} live offer{{ metrics().activeOffersCount === 1 ? '' : 's' }}</span>
+      </div>
+    </section>
+  }
+
+  <nav class="destination-grid" aria-label="Admin workspaces">
+    @for (destination of destinations; track destination.route) {
+      <a class="destination-card" [routerLink]="destination.route">
+        <span class="card-mark" aria-hidden="true">↗</span>
+        <h2>{{ destination.title }}</h2>
+        <p>{{ destination.description }}</p>
+        <span class="card-link">{{ destination.label }} <span aria-hidden="true">→</span></span>
+      </a>
+    }
+  </nav>
 </section>

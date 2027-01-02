@@ -1,0 +1,71 @@
+<section class="analytics-page">
+  <header class="page-header">
+    <div>
+      <a routerLink="/admin" class="back-link">← Admin overview</a>
+      <p class="eyebrow">Website traffic</p>
+      <h1>Visitor analytics</h1>
+      <p>Only visits from people who allow analytics are included. Personal contact details are not collected.</p>
+    </div>
+    <button type="button" class="refresh-button" (click)="load()" [disabled]="loading">
+      {{ loading ? 'Refreshing…' : 'Refresh activity' }}
+    </button>
+  </header>
+
+  @if (error) {
+    <div class="state error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="refresh-button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <article><span>Total page views</span><strong>{{ stats.total_page_views | number }}</strong></article>
+      <article><span>Unique browsers</span><strong>{{ stats.unique_visitors | number }}</strong></article>
+      <article><span>Page views today</span><strong>{{ stats.page_views_today | number }}</strong></article>
+      <article><span>Visitors today</span><strong>{{ stats.visitors_today | number }}</strong></article>
+    </div>
+
+    <section class="activity-panel">
+      <div class="activity-heading">
+        <div>
+          <p class="eyebrow">Latest activity</p>
+          <h2>Recent page views</h2>
+        </div>
+        <span>Last {{ events.length }} visits</span>
+      </div>
+
+      @if (loading) {
+        <div class="state" role="status">Loading visitor activity…</div>
+      } @else if (events.length === 0) {
+        <div class="state">
+          <strong>No consented visits recorded yet</strong>
+          <p>Visits will appear here after a visitor allows analytics.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Visited</th>
+                <th scope="col">Page</th>
+                <th scope="col">Device</th>
+                <th scope="col">Browser</th>
+                <th scope="col">Referring website</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (event of events; track event.id) {
+                <tr>
+                  <td>{{ formatDate(event.created_at) }}</td>
+                  <td>{{ event.page_path }}</td>
+                  <td>{{ event.device_type | titlecase }}</td>
+                  <td>{{ event.browser_name }}</td>
+                  <td>{{ event.referrer_host || 'Direct / unknown' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>

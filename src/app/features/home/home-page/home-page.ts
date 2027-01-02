@@ -1,21 +1,24 @@
 import { isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, HostListener, inject, OnDestroy, PLATFORM_ID, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
+import { CatalogQueryService } from '../../../data-access/queries/catalog/catalog-query.service';
 import { Category } from '../../../shared/models/category.model';
 import { Collection } from '../../../shared/models/collection.model';
 import { Product, ProductVariant } from '../../../shared/models/product.model';
+import { SkeletonLoader } from '../../../shared/components/skeleton-loader/skeleton-loader';
 import { HomeHero } from '../home-hero/home-hero';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, HomeHero],
+  imports: [RouterLink, HomeHero, SkeletonLoader],
   templateUrl: './home-page.html',
 })
-export class HomePage implements AfterViewInit, OnDestroy {
+export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly cart = inject(CartService);
+  private readonly catalogQuery = inject(CatalogQueryService);
   private quickAddedTimer?: ReturnType<typeof setTimeout>;
   private disposeAnimations?: () => void;
   private destroyed = false;
@@ -421,186 +424,29 @@ export class HomePage implements AfterViewInit, OnDestroy {
     }
   ];
 
-  featuredProducts: Product[] = [
-    {
-      id: 'p-1',
-      name: 'Ivory Sand Handloom Rug',
-      slug: 'ivory-sand-handloom-rug',
-      short_description: 'Soft neutral tones with a handcrafted character.',
-      category: this.categories[2],
-      material: { id: 'm-1', name: 'Wool', slug: 'wool' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-1',
-          price: 8499,
-          sale_price: 7499,
-          size: '5 x 8 ft',
-          color: 'Ivory',
-          stock_quantity: 10,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-1',
-          image_url: '/Trending%20rugs/ss_trending1_1.jpg',
-          alt_text: 'Ivory Sand Handloom Rug',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
-    },
-    {
-      id: 'p-2',
-      name: 'Terracotta Loom Carpet',
-      slug: 'terracotta-loom-carpet',
-      short_description: 'Warm earthy tones with a refined woven texture.',
-      category: this.categories[1],
-      material: { id: 'm-2', name: 'Cotton', slug: 'cotton' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-2',
-          price: 6999,
-          size: '5 x 7 ft',
-          color: 'Terracotta',
-          stock_quantity: 8,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-2',
-          image_url: '/Trending%20rugs/ss_trending2_1.jpg',
-          alt_text: 'Terracotta Loom Carpet',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
-    },
-    {
-      id: 'p-3',
-      name: 'Moss & Stone Modern Rug',
-      slug: 'moss-stone-modern-rug',
-      short_description: 'Subtle modern pattern in calm natural tones.',
-      category: this.categories[0],
-      material: { id: 'm-3', name: 'Polyester', slug: 'polyester' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-3',
-          price: 5999,
-          sale_price: 5299,
-          size: '5 x 7 ft',
-          color: 'Moss',
-          stock_quantity: 12,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-3',
-          image_url: '/Trending%20rugs/ss_trending3_1.jpg',
-          alt_text: 'Moss and Stone Modern Rug',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
-    },
-    {
-      id: 'p-4',
-      name: 'Royal Heritage Pattern',
-      slug: 'royal-heritage-pattern',
-      short_description: 'Classic pattern with a rich traditional feel.',
-      category: this.categories[1],
-      material: { id: 'm-4', name: 'Wool Blend', slug: 'wool-blend' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-4',
-          price: 12999,
-          sale_price: 10999,
-          size: '6 x 9 ft',
-          color: 'Rust',
-          stock_quantity: 5,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-4',
-          image_url: '/Trending%20rugs/ss_trending4_1.jpg',
-          alt_text: 'Royal Heritage Pattern Carpet',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
-    },
-    {
-      id: 'p-5',
-      name: 'Natural Jute Texture',
-      slug: 'natural-jute-texture',
-      short_description: 'Organic texture for warm and relaxed interiors.',
-      category: this.categories[4],
-      material: { id: 'm-5', name: 'Jute', slug: 'jute' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-5',
-          price: 4599,
-          size: '4 x 6 ft',
-          color: 'Natural',
-          stock_quantity: 15,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-5',
-          image_url: '/Trending%20rugs/ss_trending5_1.jpg',
-          alt_text: 'Natural Jute Texture Rug',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
-    },
-    {
-      id: 'p-6',
-      name: 'Midnight Geometric Rug',
-      slug: 'midnight-geometric-rug',
-      short_description: 'Bold geometric design with a contemporary finish.',
-      category: this.categories[0],
-      material: { id: 'm-6', name: 'Viscose Blend', slug: 'viscose-blend' },
-      status: 'active',
-      featured: true,
-      variants: [
-        {
-          id: 'v-6',
-          price: 9499,
-          sale_price: 8499,
-          size: '6 x 9 ft',
-          color: 'Charcoal',
-          stock_quantity: 7,
-          is_active: true
-        }
-      ],
-      images: [
-        {
-          id: 'i-6',
-          image_url: '/Trending%20rugs/ss_trending6_1.jpg',
-          alt_text: 'Midnight Geometric Rug',
-          is_primary: true,
-          sort_order: 1
-        }
-      ]
+  featuredProducts: Product[] = [];
+
+  ngOnInit(): void {
+    void this.loadPopularProducts();
+  }
+
+  private async loadPopularProducts(): Promise<void> {
+    this.loading = true;
+    this.errorMessage = '';
+    try {
+      this.featuredProducts = await this.catalogQuery.getPopularProducts(6);
+      this.railReady = false;
+      if (this.railTrack && isPlatformBrowser(this.platformId)) {
+        requestAnimationFrame(() => this.initRail());
+      }
+    } catch (error) {
+      console.error('Failed to load popular products:', error);
+      // Keep the home page clean without showing broken placeholder product links.
+      this.featuredProducts = [];
+    } finally {
+      this.loading = false;
     }
-  ];
+  }
 
   get categoryPreview(): Category[] {
     return this.categories.slice(0, 6);

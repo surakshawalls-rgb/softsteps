@@ -1,115 +1,183 @@
-﻿import { Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { Notification as NotificationService } from '../../../core/services/notification';
+import { formatMoney } from '../../../core/services/cart.service';
+import { LocalCacheService } from '../../../core/services/local-cache.service';
+import { NetworkStatusService } from '../../../core/services/network-status.service';
 import { SupabaseService } from '../../../core/services/supabase.service';
-import { AdminWhatsNew } from './admin-whats-new';
+import { CatalogQueryService } from '../../../data-access/queries/catalog/catalog-query.service';
+import { SkeletonLoader } from '../../../shared/components/skeleton-loader/skeleton-loader';
 
-interface CustomRequirementSubmission {
-  id: string;
-  reference_number: number;
-  name: string;
-  email: string | null;
-  phone: string;
-  requirement_type: string;
-  project_size: string | null;
-  material: string | null;
-  status: string;
-  created_at: string;
+interface AdminDestination {
+  title: string;
+  description: string;
+  route: string;
+  label: string;
 }
+
+interface DashboardMetrics {
+  productsCount: number;
+  activeOffersCount: number;
+  openEnquiriesCount: number;
+  ordersCount: number;
+  ordersRevenue: number;
+  updatedAt: string;
+}
+
+const KPI_CACHE_KEY = 'admin:dashboard_metrics';
+const KPI_TTL_MS = 2 * 60 * 1000;
 
 @Component({
   selector: 'app-admin-page',
   standalone: true,
-  imports: [RouterLink, AdminWhatsNew],
+  imports: [RouterLink, SkeletonLoader],
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
 })
 export class AdminPage implements OnInit {
-  private readonly supabase = inject(SupabaseService);
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly notifications = inject(NotificationService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly supabase = inject(SupabaseService).client;
+  private readonly catalogQuery = inject(CatalogQueryService);
+  protected readonly cache = inject(LocalCacheService);
+  protected readonly network = inject(NetworkStatusService);
 
-  requirements: CustomRequirementSubmission[] = [];
-  requirementsLoading = true;
-  requirementsError = '';
-  requirementsCount = 0;
+  readonly loadingMetrics = signal(true);
+  readonly clearingCache = signal(false);
+  readonly cacheToast = signal('');
+  readonly metrics = signal<DashboardMetrics>({
+    productsCount: 0,
+    activeOffersCount: 0,
+    openEnquiriesCount: 0,
+    ordersCount: 0,
+    ordersRevenue: 0,
+    updatedAt: '',
+  });
+
+  readonly destinations: AdminDestination[] = [
+    {
+      title: 'Orders & fulfilment',
+      description: 'Review paid Razorpay orders, update statuses, and add courier tracking numbers.',
+      route: '/admin/orders',
+      label: 'Manage orders',
+    },
+    {
+      title: 'Customer enquiries',
+      description: 'Review custom requirements, customer details and uploaded reference images.',
+      route: '/admin/requirements',
+      label: 'View enquiries',
+    },
+    {
+      title: 'Communications',
+      description: 'Send B2B buyer emails with attachments, order updates, and WhatsApp outreach.',
+      route: '/admin/communications',
+      label: 'Open composer',
+    },
+    {
+      title: 'Website analytics',
+      description: 'See consented visits, page views and visitor activity.',
+      route: '/admin/analytics',
+      label: 'View analytics',
+    },
+    {
+      title: 'Updates & festivals',
+      description: 'Review recent admin updates and upcoming festival dates.',
+      route: '/admin/updates',
+      label: 'View updates',
+    },
+    {
+      title: 'Product catalogue',
+      description: 'Manage products, images, inventory and bulk updates.',
+      route: '/admin/products',
+      label: 'Manage products',
+    },
+    {
+      title: 'Offers & sales',
+      description: 'Create promotions, schedule offers and manage festival sales.',
+      route: '/admin/offers',
+      label: 'Manage offers',
+    },
+  ];
 
   ngOnInit(): void {
-    void this.loadRequirements();
-
-    // Live update: when a new requirement notification arrives, reload the table
-    // quietly (no loading flicker).
-    this.notifications.adminInsert$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((item) => {
-        if (item.type === 'custom_requirement') {
-          void this.loadRequirements(true);
-        }
-      });
+    void this.cache.refreshStats();
+    void this.loadMetrics(false);
   }
 
-  async loadRequirements(silent = false): Promise<void> {
-    if (!silent) {
-      this.requirementsLoading = true;
-    }
+  money(val: number): string {
+    return formatMoney(val, 'INR');
+  }
 
-    this.requirementsError = '';
+  async loadMetrics(forceRefresh: boolean): Promise<void> {
+    this.loadingMetrics.set(true);
+
+    if (!forceRefresh) {
+      const cached = await this.cache.get<DashboardMetrics>(KPI_CACHE_KEY, false);
+      if (cached) {
+        this.metrics.set(cached);
+        this.loadingMetrics.set(false);
+        return;
+      }
+    }
 
     try {
-      const { data, error } = await this.supabase.client
-        .from('custom_requirement_submissions')
-        .select(
-          'id, reference_number, name, email, phone, requirement_type, project_size, material, status, created_at'
-        )
-        .order('created_at', { ascending: false })
-        .limit(50);
+      const [productsRes, offersRes, enquiriesRes, ordersRes] = await Promise.allSettled([
+        this.supabase
+          .from('products')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'active')
+          .eq('verification_status', 'verified'),
+        this.supabase
+          .from('product_offers')
+          .select('id', { count: 'exact', head: true })
+          .eq('is_active', true),
+        this.supabase
+          .from('custom_requirement_submissions')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'new'),
+        this.supabase
+          .from('orders')
+          .select('total_amount, order_status'),
+      ]);
 
-      if (error) {
-        throw error;
-      }
+      const ordersRows =
+        ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value.data)
+          ? ordersRes.value.data
+          : [];
 
-      this.requirements = (data ?? []) as CustomRequirementSubmission[];
-      this.requirementsCount = this.requirements.length;
-    } catch (error: unknown) {
-      console.error('Unable to load custom requirement submissions:', error);
-      this.requirements = [];
-      this.requirementsCount = 0;
-      this.requirementsError =
-        'Unable to load submissions. Check the admin database permissions and try again.';
+      const revenue = ordersRows
+        .filter(row => row['order_status'] !== 'cancelled')
+        .reduce((sum, row) => sum + Number(row['total_amount'] || 0), 0);
+
+      const fresh: DashboardMetrics = {
+        productsCount: productsRes.status === 'fulfilled' ? productsRes.value.count ?? 0 : 0,
+        activeOffersCount: offersRes.status === 'fulfilled' ? offersRes.value.count ?? 0 : 0,
+        openEnquiriesCount: enquiriesRes.status === 'fulfilled' ? enquiriesRes.value.count ?? 0 : 0,
+        ordersCount: ordersRows.length,
+        ordersRevenue: revenue,
+        updatedAt: new Date().toISOString(),
+      };
+
+      this.metrics.set(fresh);
+      await this.cache.set(KPI_CACHE_KEY, fresh, KPI_TTL_MS);
+    } catch {
+      const stale = await this.cache.get<DashboardMetrics>(KPI_CACHE_KEY, true);
+      if (stale) this.metrics.set(stale);
     } finally {
-      this.requirementsLoading = false;
-      this.cdr.markForCheck();
+      this.loadingMetrics.set(false);
+      void this.cache.refreshStats();
     }
   }
 
-  formatSubmissionDate(value: string): string {
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return '—';
+  async refreshAllCache(): Promise<void> {
+    this.clearingCache.set(true);
+    this.cacheToast.set('');
+    try {
+      await this.catalogQuery.invalidateCache();
+      await this.cache.remove(KPI_CACHE_KEY);
+      await this.loadMetrics(true);
+      this.cacheToast.set('Cache cleared & fresh data synced.');
+      setTimeout(() => this.cacheToast.set(''), 3200);
+    } finally {
+      this.clearingCache.set(false);
     }
-
-    return new Intl.DateTimeFormat('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  }
-
-  formatRequirementType(value: string): string {
-    return value
-      .replace(/[_-]+/g, ' ')
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  }
-
-  formatStatus(value: string): string {
-    return value
-      .replace(/[_-]+/g, ' ')
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 }

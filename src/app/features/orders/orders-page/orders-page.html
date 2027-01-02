@@ -1,1 +1,93 @@
-<p>orders-page works!</p>
+<section class="orders-shell">
+  <div class="mx-auto max-w-6xl px-5 py-10 lg:px-8 lg:py-14">
+
+    @if (selectedReceipt(); as order) {
+      <div class="no-print" style="margin-bottom: 18px;">
+        <button type="button" class="back-btn" (click)="closeReceipt()">← Back to all orders</button>
+      </div>
+      <app-order-detail [order]="order"></app-order-detail>
+    } @else {
+      <header class="orders-head">
+        <div>
+          <h1>My Orders</h1>
+          <p class="sub">Saved orders placed from this browser with instant receipt printing and tracking.</p>
+        </div>
+        <a routerLink="/orders/track" class="track-cta">Track by Order ID</a>
+      </header>
+
+      @if (orderService.orders().length === 0) {
+        <div class="empty">
+          <h2>No orders saved on this device yet</h2>
+          <p>
+            Once you complete checkout, your Order ID, receipt, and live status are saved here.
+            Already ordered on another device?
+          </p>
+          <div class="empty-actions">
+            <a routerLink="/shop" class="btn-dark">Explore Rugs</a>
+            <a routerLink="/orders/track" class="btn-outline">Track with Order ID</a>
+          </div>
+        </div>
+      } @else {
+        <div class="orders-list">
+          @for (order of orderService.orders(); track order.orderNumber) {
+            <article class="order-card">
+              <div class="order-top">
+                <div class="order-meta">
+                  <div>
+                    <span class="label">Order ID</span>
+                    <strong class="mono">{{ order.orderNumber }}</strong>
+                  </div>
+                  <div>
+                    <span class="label">Placed On</span>
+                    <strong>{{ order.createdAt | date: 'mediumDate' }}</strong>
+                  </div>
+                  <div>
+                    <span class="label">Total</span>
+                    <strong>{{ money(order.totalAmount, order.currency) }}</strong>
+                  </div>
+                  <div>
+                    <span class="label">Ship To</span>
+                    <strong>{{ order.shippingAddress.city }}, {{ order.shippingAddress.countryName }}</strong>
+                  </div>
+                </div>
+                <span class="status-pill" [attr.data-tone]="statusTone(order.status)">
+                  {{ statusLabel(order.status) }}
+                </span>
+              </div>
+
+              <div class="order-body">
+                <div class="item-thumbs">
+                  @for (item of order.items; track item.productCode + '|' + item.size) {
+                    <div class="thumb-row">
+                      <div class="thumb">
+                        @if (item.imageUrl) {
+                          <img [src]="item.imageUrl" [alt]="item.name" loading="lazy" />
+                        } @else {
+                          <span>SS</span>
+                        }
+                      </div>
+                      <div>
+                        <strong>{{ item.name }}</strong>
+                        <small>Code {{ item.productCode }} · {{ item.size }} · Qty {{ item.quantity }}</small>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <div class="card-actions">
+                  <a class="btn-dark" [routerLink]="['/orders/track']" [queryParams]="{ orderId: order.orderNumber }">
+                    Track Order
+                  </a>
+                  <button type="button" class="btn-outline" (click)="openReceipt(order)">
+                    View &amp; Print Receipt
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+
+  </div>
+</section>

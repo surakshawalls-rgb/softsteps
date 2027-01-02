@@ -34,7 +34,47 @@ export const routes: Routes = [
         path: '',
         component: AdminPage,
         canActivate: [adminGuard],
-        title: 'Admin Communication Centre',
+        title: 'Admin Overview',
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('./features/admin/orders/admin-orders-page')
+            .then(m => m.AdminOrdersPage),
+        canActivate: [adminGuard],
+        title: 'Orders & Fulfilment | Soft Steps Admin',
+      },
+      {
+        path: 'requirements/:id',
+        loadComponent: () =>
+          import('./features/admin/requirements/requirement-detail-page')
+            .then(m => m.RequirementDetailPage),
+        canActivate: [adminGuard],
+        title: 'Custom Requirement Details | Soft Steps',
+      },
+      {
+        path: 'requirements',
+        loadComponent: () =>
+          import('./features/admin/requirements/requirements-page')
+            .then(m => m.RequirementsPage),
+        canActivate: [adminGuard],
+        title: 'Custom Requirements | Soft Steps',
+      },
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./features/admin/analytics/visitor-analytics-page')
+            .then(m => m.VisitorAnalyticsPage),
+        canActivate: [adminGuard],
+        title: 'Visitor Analytics | Soft Steps',
+      },
+      {
+        path: 'updates',
+        loadComponent: () =>
+          import('./features/admin/updates/admin-updates-page')
+            .then(m => m.AdminUpdatesPage),
+        canActivate: [adminGuard],
+        title: 'Admin Updates & Festivals | Soft Steps',
       },
       {
         path: 'communications',
@@ -153,6 +193,34 @@ export const routes: Routes = [
     path: 'cart',
     component: CartPage,
     title: 'Your Cart | Soft Steps Carpets & Rugs',
+  },
+
+  {
+    path: 'checkout',
+    loadComponent: () =>
+      import('./features/checkout/checkout-page/checkout-page').then(m => m.CheckoutPage),
+    title: 'Checkout | Soft Steps Carpets & Rugs',
+  },
+
+  {
+    path: 'orders',
+    loadComponent: () =>
+      import('./features/orders/orders-page/orders-page').then(m => m.OrdersPage),
+    title: 'My Orders | Soft Steps Carpets & Rugs',
+  },
+
+  {
+    path: 'orders/track',
+    loadComponent: () =>
+      import('./features/orders/order-tracking/order-tracking').then(m => m.OrderTracking),
+    title: 'Track Your Order | Soft Steps Carpets & Rugs',
+  },
+
+  {
+    path: 'orders/:orderId',
+    loadComponent: () =>
+      import('./features/orders/order-tracking/order-tracking').then(m => m.OrderTracking),
+    title: 'Track Your Order | Soft Steps Carpets & Rugs',
   },
 
   {

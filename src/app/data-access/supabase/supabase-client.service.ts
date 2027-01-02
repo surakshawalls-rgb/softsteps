@@ -1,22 +1,18 @@
-﻿import { Injectable } from '@angular/core';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { environment } from '../../../environments/environment';
+import { Injectable, inject } from '@angular/core';
+import { SupabaseClient } from '@supabase/supabase-js';
+import { SupabaseService } from '../../core/services/supabase.service';
 
+/**
+ * Reuses the single SupabaseClient instance owned by SupabaseService so the app
+ * never spawns multiple GoTrueClient instances or drifts out of auth sync.
+ */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SupabaseClientService {
-
-  private readonly clientInstance: SupabaseClient;
-
-  constructor() {
-    this.clientInstance = createClient(
-      environment.supabase.url,
-      environment.supabase.publishableKey
-    );
-  }
+  private readonly supabaseService = inject(SupabaseService);
 
   get client(): SupabaseClient {
-    return this.clientInstance;
+    return this.supabaseService.client;
   }
 }

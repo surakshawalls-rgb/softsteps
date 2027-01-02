@@ -1,14 +1,19 @@
-﻿import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { Component, inject, PLATFORM_ID } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { Notification as NotificationService } from './core/services/notification';
+import { VisitorTrackingService } from './core/services/visitor-tracking.service';
 import { StorefrontLayout } from './layouts/storefront/storefront-layout/storefront-layout';
 import { NotificationToast } from './shared/components/notification-toast/notification-toast';
+import { CookieConsent } from './shared/components/cookie-consent/cookie-consent';
+import { NetworkBanner } from './shared/components/network-banner/network-banner';
+import { AiChatbot } from './shared/components/ai-chatbot/ai-chatbot';
+import { NetworkStatusService } from './core/services/network-status.service';
 
 @Component({
   selector: 'app-root',
-  imports: [StorefrontLayout, NotificationToast],
+  imports: [StorefrontLayout, NotificationToast, CookieConsent, NetworkBanner, AiChatbot],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -16,6 +21,8 @@ export class App {
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly notifications = inject(NotificationService);
+  private readonly visitorTracking = inject(VisitorTrackingService);
+  private readonly networkStatus = inject(NetworkStatusService);
 
   private disposePage?: () => void;
   private navigationId = 0;
@@ -25,8 +32,10 @@ export class App {
       return;
     }
 
-    // live "new offer" popups for visitors
+    // live "new offer" popups for visitors & Capacitor network monitoring
     this.notifications.startPublicLive();
+    this.visitorTracking.initialize();
+    this.networkStatus.initialize();
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))

@@ -1,0 +1,29 @@
+@if (visible() && !isAdminRoute()) {
+  <aside
+    class="cookie-consent"
+    aria-labelledby="cookie-title"
+    role="region"
+    (mouseenter)="pauseAutoHide()"
+    (mouseleave)="resumeAutoHide()"
+    (focusin)="pauseAutoHide()"
+    (focusout)="resumeAutoHide()"
+  >
+    <button type="button" class="cookie-close" (click)="dismiss()" aria-label="Close privacy banner">×</button>
+
+    <div class="cookie-copy">
+      <p class="cookie-eyebrow">{{ 'cookie.eyebrow' | t }}</p>
+      <h2 id="cookie-title">{{ 'cookie.title' | t }}</h2>
+      <p>
+        {{ 'cookie.desc' | t }}
+        <a routerLink="/privacy-policy">{{ 'cookie.policy' | t }}</a>.
+      </p>
+    </div>
+
+    <div class="cookie-actions">
+      <button type="button" class="cookie-accept" (click)="accept()">{{ 'cookie.accept' | t }}</button>
+      <button type="button" class="cookie-reject" (click)="reject()">{{ 'cookie.decline' | t }}</button>
+    </div>
+
+    <span class="cookie-timer" aria-hidden="true"></span>
+  </aside>
+}

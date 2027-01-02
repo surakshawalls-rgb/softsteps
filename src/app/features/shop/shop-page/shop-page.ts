@@ -3,6 +3,7 @@ import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductCard } from '../../../shared/components/product-card/product-card';
 import { CatalogToolbar } from '../../../shared/components/catalog-toolbar/catalog-toolbar';
+import { SkeletonLoader } from '../../../shared/components/skeleton-loader/skeleton-loader';
 import { Product } from '../../../shared/models/product.model';
 import {
   CatalogFilterState,
@@ -26,7 +27,7 @@ interface CatalogOption {
 
 @Component({
   selector: 'app-shop-page',
-  imports: [ProductCard, CatalogToolbar],
+  imports: [ProductCard, CatalogToolbar, SkeletonLoader],
   templateUrl: './shop-page.html',
   styleUrl: './shop-page.css',
 })

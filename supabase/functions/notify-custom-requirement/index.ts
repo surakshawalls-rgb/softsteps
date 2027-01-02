@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
     const { data: row, error: readError } = await db
       .from("custom_requirement_submissions")
       .select(
-        "id, reference_number, name, email, phone, requirement_type, project_size, preferred_size, material, colour, budget, location, details, status, created_at, notification_claimed_at, notification_sent_at",
+        "id, reference_number, name, email, phone, requirement_type, project_size, preferred_size, material, colour, budget, location, details, reference_image_paths, status, created_at, notification_claimed_at, notification_sent_at",
       )
       .eq("id", submissionId)
       .maybeSingle();
@@ -109,6 +109,13 @@ Deno.serve(async (req: Request) => {
       return response({ ok: true, alreadySent: true }, 200, origin);
     }
 
+    const imagePaths: string[] = Array.isArray(row.reference_image_paths)
+      ? row.reference_image_paths.filter((value: unknown): value is string =>
+        typeof value === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png)$/.test(value)
+      )
+      : [];
+
     const createdAt = new Date(row.created_at).getTime();
     if (
       !Number.isFinite(createdAt) ||
@@ -116,6 +123,26 @@ Deno.serve(async (req: Request) => {
       createdAt > Date.now() + 60 * 1000
     ) {
       return response({ error: "Submission is outside the notification window" }, 400, origin);
+    }
+
+    let imageUrls: string[] = [];
+    if (imagePaths.length) {
+      const { data: signedImages, error: signedImagesError } = await db.storage
+        .from("custom-requirement-images")
+        .createSignedUrls(imagePaths, 60 * 60 * 24 * 15);
+
+      if (signedImagesError) {
+        console.error("Could not create reference image links:", signedImagesError.message);
+        return response({ error: "Could not create reference image links" }, 500, origin);
+      }
+
+      imageUrls = (signedImages ?? [])
+        .flatMap((image) => !image.error && image.signedUrl ? [image.signedUrl] : []);
+
+      if (imageUrls.length !== imagePaths.length) {
+        console.error("Could not create links for all reference images.");
+        return response({ error: "Could not create all reference image links" }, 500, origin);
+      }
     }
 
     const host = Deno.env.get("HOSTINGER_SMTP_HOST") ?? "smtp.hostinger.com";
@@ -176,6 +203,7 @@ Deno.serve(async (req: Request) => {
       ["Budget", row.budget],
       ["Location", row.location],
       ["Details", row.details],
+      ["Reference images", imageUrls.length ? imageUrls.join("\n") : null],
       ["Status", row.status],
       ["Submitted at", row.created_at],
     ];
@@ -192,12 +220,20 @@ Deno.serve(async (req: Request) => {
       <h2>New Custom Requirement</h2>
       <p>A customer has submitted a requirement on Soft Steps Carpets.</p>
       <table style="border-collapse:collapse;width:100%;max-width:700px">
-        ${fields.map(([label, value]) => `
+        ${fields.map(([label, value]) => {
+          const renderedValue = label === "Reference images" && imageUrls.length
+            ? imageUrls.map((url, index) =>
+              `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">View image ${index + 1}</a>`
+            ).join("<br>")
+            : escapeHtml(value || "Not provided");
+
+          return `
           <tr>
             <th style="text-align:left;padding:9px;border:1px solid #ddd">${escapeHtml(label)}</th>
-            <td style="padding:9px;border:1px solid #ddd;white-space:pre-wrap">${escapeHtml(value || "Not provided")}</td>
+            <td style="padding:9px;border:1px solid #ddd;white-space:pre-wrap">${renderedValue}</td>
           </tr>
-        `).join("")}
+        `;
+        }).join("")}
       </table>
     `;
 

@@ -1,4 +1,4 @@
-﻿<section class="shop-hero bg-stone-950 text-white">
+<section class="shop-hero bg-stone-950 text-white">
 
   <div class="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
 
@@ -28,11 +28,8 @@
 
     @if (loading()) {
 
-      <div class="py-24 text-center">
-        <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-amber-600"></div>
-        <p class="mt-5 text-sm text-stone-500">
-          Loading products...
-        </p>
+      <div class="py-6">
+        <app-skeleton-loader variant="product-grid" [count]="8"></app-skeleton-loader>
       </div>
 
     }

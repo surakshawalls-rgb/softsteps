@@ -6,9 +6,9 @@ import { Subscription } from 'rxjs';
 import { CatalogQueryService } from '../../../data-access/queries/catalog/catalog-query.service';
 import { Product } from '../../../shared/models/product.model';
 import { ProductGallery } from '../product-gallery/product-gallery';
-import { Seo } from '../../../core/services/seo';
 import { CartService, formatMoney } from '../../../core/services/cart.service';
 import { OfferBadge } from '../../../shared/components/offer-badge/offer-badge';
+import { SkeletonLoader } from '../../../shared/components/skeleton-loader/skeleton-loader';
 /** One size a rug can be bought in. */
 interface SizeOption {
   label: string;
@@ -18,14 +18,13 @@ interface SizeOption {
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, ProductGallery, OfferBadge], 
+  imports: [RouterLink, ProductGallery, OfferBadge, SkeletonLoader], 
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',
 })
 export class ProductPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly catalogQuery = inject(CatalogQueryService);
-  private readonly seo = inject(Seo);
   private readonly document = inject(DOCUMENT);
   private readonly cart = inject(CartService);
   private routeSubscription?: Subscription;
@@ -66,9 +65,6 @@ export class ProductPage implements OnInit, OnDestroy {
 
     try {
       this.product = await this.catalogQuery.getProductBySlug(slug);
-      if (this.product) {
-        this.updateSeo();
-      }
     } catch (error) {
       console.error('Failed to load product:', error);
       const message = error instanceof Error ? error.message : '';
@@ -82,22 +78,6 @@ export class ProductPage implements OnInit, OnDestroy {
       }
     } finally {
       this.loading.set(false);
-    }
-  }
-
-  private updateSeo(): void {
-    if (!this.product) return;
-
-    const title = this.product.meta_title?.trim() || this.product.name || 'Soft Steps Carpets & Rugs';
-    const description = this.product.meta_description?.trim() || this.product.short_description || 'Handcrafted luxury rugs and carpets from Soft Steps.';
-
-    this.seo.updateTitle(title);
-    this.seo.updateDescription(description);
-
-    const origin = this.document.location?.origin;
-    if (this.product.slug && origin && origin !== 'null') {
-      const canonicalUrl = `${origin}/products/${this.product.slug}`;
-      this.seo.updateCanonicalUrl(canonicalUrl);
     }
   }
 

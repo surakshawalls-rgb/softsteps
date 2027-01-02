@@ -1,14 +1,28 @@
 <header class="site-header">
   <div class="announcement-bar">
-    <span>Crafted with care in India <span aria-hidden="true">·</span> Made for spaces worldwide</span>
+    <span>{{ 'announce.tagline' | t }} <span aria-hidden="true">·</span> {{ 'announce.worldwide' | t }}</span>
 
-    <a routerLink="/admin" class="login-link" title="Administrator login">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="4"></circle>
-        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
-      </svg>
-      Login
-    </a>
+    <div class="bar-controls">
+      <select
+        class="lang-select"
+        [ngModel]="i18n.currentLocale()"
+        (ngModelChange)="onLocaleChange($event)"
+        aria-label="Language"
+        title="Select language"
+      >
+        @for (loc of i18n.locales; track loc.code) {
+          <option [value]="loc.code">{{ loc.flag }}</option>
+        }
+      </select>
+
+      <a routerLink="/admin" class="login-link" title="Administrator login">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+        </svg>
+        {{ 'nav.login' | t }}
+      </a>
+    </div>
   </div>
 
   <div class="header-main">
@@ -16,18 +30,19 @@
       <span class="brand-mark" aria-hidden="true">SS</span>
       <span class="brand-copy">
         <span class="brand-name">Soft Steps</span>
-        <span class="brand-category">CARPETS & RUGS</span>
+        <span class="brand-category">CARPETS &amp; RUGS</span>
       </span>
     </a>
 
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
-      <a routerLink="/shop" routerLinkActive="active">Shop Rugs</a>
-      <a routerLink="/about" routerLinkActive="active">Our Story</a>
-      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">{{ 'nav.home' | t }}</a>
+      <a routerLink="/shop" routerLinkActive="active">{{ 'nav.shop' | t }}</a>
+      <a routerLink="/about" routerLinkActive="active">{{ 'nav.story' | t }}</a>
+      <a routerLink="/contact" routerLinkActive="active">{{ 'nav.contact' | t }}</a>
+      <a routerLink="/orders/track" routerLinkActive="active">{{ 'nav.track' | t }}</a>
     </nav>
 
-    <a routerLink="/custom-requirement" class="header-cta">Custom Requirements<span aria-hidden="true">↗</span></a>
+    <a routerLink="/custom-requirement" class="header-cta">{{ 'nav.custom' | t }}<span aria-hidden="true">↗</span></a>
 
     <a
       routerLink="/cart"
@@ -58,14 +73,16 @@
 
   @if (isMenuOpen) {
     <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation">
-      <a routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active" (click)="closeMenu()">Home</a>
-      <a routerLink="/shop" routerLinkActive="active" (click)="closeMenu()">Shop Rugs</a>
-      <a routerLink="/collections" routerLinkActive="active" (click)="closeMenu()">Collections</a>
-      <a routerLink="/categories" routerLinkActive="active" (click)="closeMenu()">Categories</a>
-      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">Our Story</a>
-      <a routerLink="/enquiries" routerLinkActive="active" (click)="closeMenu()">Project Enquiry</a>
-      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact Us</a>
-      <a routerLink="/custom-requirement" class="mobile-nav-cta" (click)="closeMenu()">Submit a detailed requirement <span aria-hidden="true">→</span></a>
+      <a routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.home' | t }}</a>
+      <a routerLink="/shop" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.shop' | t }}</a>
+      <a routerLink="/collections" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.collections' | t }}</a>
+      <a routerLink="/categories" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.categories' | t }}</a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.story' | t }}</a>
+      <a routerLink="/enquiries" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.enquiry' | t }}</a>
+      <a routerLink="/orders" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.orders' | t }}</a>
+      <a routerLink="/orders/track" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.track' | t }}</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">{{ 'nav.contact' | t }}</a>
+      <a routerLink="/custom-requirement" class="mobile-nav-cta" (click)="closeMenu()">{{ 'nav.custom' | t }} <span aria-hidden="true">→</span></a>
     </nav>
   }
 </header>
